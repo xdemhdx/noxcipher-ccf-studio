@@ -51,6 +51,8 @@ interface State {
   setSampleEvents: (e: unknown[] | null) => void;
   setSaveState: (s: State['saveState']) => void;
   applySchema: (rows: SchemaRow[], tableName?: string) => void;
+  /** Make sure endpoint -> response -> DCR -> table exists and wire nodes that have no connections yet. */
+  ensureDataPath: () => void;
 }
 
 const touch = (p: Project): Project => ({ ...p, updatedAt: new Date().toISOString() });
@@ -175,7 +177,23 @@ export const useStore = create<State>((set, get) => ({
   setSampleEvents: (sampleEvents) => set({ sampleEvents }),
   setSaveState: (saveState) => set({ saveState }),
 
+  ensureDataPath: () => {
+    const added: string[] = [];
+    // Orphans are taken before adding anything, so a new hub node cannot hide them.
+    const start = get().project;
+    const linked = new Set(start.edges.flatMap((e) => [e.source, e.target]));
+    const orphans = new Set(start.nodes.filter((n) => !linked.has(n.id)).map((n) => n.id));
+    for (const kind of ['data.response', 'az.dcr', 'az.table'] as NodeKind[]) {
+      if (!get().project.nodes.some((n) => n.data.kind === kind)) { orphans.add(get().addNode(kind, undefined, false)); added.push(nodeDef(kind).label); }
+    }
+    const p = get().project;
+    const fresh = autoWire(p.nodes).filter((e) => (orphans.has(e.source) || orphans.has(e.target)) && !p.edges.some((x) => x.source === e.source && x.target === e.target));
+    if (fresh.length) get().commit((proj) => ({ ...proj, edges: [...proj.edges, ...fresh] }));
+    if (added.length || fresh.length) get().addLog('info', `Completed the data path${added.length ? `: added ${added.join(', ')}` : ''}${fresh.length ? ` (${fresh.length} connection${fresh.length > 1 ? 's' : ''})` : ''}`);
+  },
+
   applySchema: (rows, tableName) => {
+    get().ensureDataPath();
     let p = get().project;
     let table = p.nodes.find((n) => n.data.kind === 'az.table');
     if (!table) {
