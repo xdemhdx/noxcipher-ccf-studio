@@ -90,7 +90,14 @@ export function SchemaDesigner() {
   };
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0 flex-col">
+      {dirty && (
+        <div className="flex shrink-0 items-center gap-3 border-b border-warn/30 bg-warn/5 px-3 py-2 text-[12.5px] text-warn">
+          <span className="flex-1">Changes here are a draft. The table and generated files update only after you apply them.</span>
+          <button className="btn btn-sm btn-solid" onClick={apply}><Check size={12} /> Apply to table</button>
+        </div>
+      )}
+    <div className="flex min-h-0 flex-1">
       <div className="flex w-[340px] shrink-0 flex-col border-r border-line bg-surface">
         <div className="border-b border-line p-3">
           <div className="label mb-2">Sample data</div>
@@ -212,6 +219,7 @@ export function SchemaDesigner() {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }

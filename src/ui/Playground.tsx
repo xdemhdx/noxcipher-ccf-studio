@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { evaluateJsonPath, findEventArrays, selectEvents } from '../engine/jsonpath';
 import { decodeJwt } from '../engine/jwt';
 import { mockRequest, type HttpResult } from '../engine/mockApi';
+import { inferSchema } from '../engine/schemaInfer';
 import { kvs, list, num, str } from '../engine/resolve';
 import type { GraphNode, KV, UiParam } from '../model/types';
 import { useDerived } from '../store/derived';
@@ -258,10 +259,26 @@ export function Playground() {
   };
 
   const generateSchema = () => {
-    const evs = allEvents.length ? allEvents : events;
+    let evs = allEvents.length ? allEvents : events;
+    // "$" on a wrapper object ({ data: [...] }) would make the wrapper one event; use the detected event array instead.
+    if (eventsPath === '$' && json && typeof json === 'object' && !Array.isArray(json)) {
+      const best = findEventArrays(json)[0];
+      if (best) {
+        applyEventsPath(best.path);
+        // With "$" each captured page is a wrapper object; pull the events out of every page.
+        const pagesData = allEvents.length ? allEvents : [json];
+        evs = pagesData.flatMap((pg) => selectEvents(pg, best.path));
+        setAllEvents(evs);
+      }
+    }
     if (!evs.length) { setErr('No events selected. Check the event JSON path.'); return; }
-    st().setSampleEvents(evs.slice(0, 200));
-    st().addLog('info', `Captured ${evs.length} sample events for the schema designer`);
+    const sample = evs.slice(0, 200);
+    // Apply straight to the table so generated files update now; the designer is for refining (undo reverts).
+    const proj = st().project;
+    const existing = str(proj.nodes.find((n) => n.data.kind === 'az.table')?.data.config.tableName);
+    st().applySchema(inferSchema(sample, { flattenDepth: 1 }), existing || `${proj.meta.name}_CL`);
+    st().setSampleEvents(sample);
+    st().addLog('info', `Generated table schema from ${evs.length} sample events`);
     st().setView('schema');
   };
 
