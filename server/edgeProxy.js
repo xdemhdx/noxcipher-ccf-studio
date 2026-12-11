@@ -1,5 +1,5 @@
-// Cloudflare Pages Functions proxy logic, imported by functions/api/*.js.
-// Disabled unless the CCF_PROXY_TOKEN environment variable (secret) is set on the Pages project.
+// Cloudflare Worker proxy logic for the playground, imported by worker/index.js.
+// Disabled unless the CCF_PROXY_TOKEN secret is set on the Worker.
 // Callers must send that value in X-CCF-Proxy-Token, so the public site is not an open relay.
 
 export const MAX_BYTES = 5 * 1024 * 1024;

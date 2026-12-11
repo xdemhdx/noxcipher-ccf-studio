@@ -296,7 +296,7 @@ export function Playground() {
           </div>
           <p className="mt-2 text-[11.5px] leading-[1.5] text-faint">
             {mode === 'mock' && 'Synthetic API that runs entirely in the browser. Routes: /v1/audit, /api/v2/events, /alerts, /logs, /oauth2/token.'}
-            {mode === 'proxy' && 'Sends the request through this site\'s own proxy (local dev server or Cloudflare Pages Function). Credentials go only to that proxy and the target API; nothing is logged or stored.'}
+            {mode === 'proxy' && 'Sends the request through this site\'s own proxy (local dev server or the Cloudflare Worker). Credentials go only to that proxy and the target API; nothing is logged or stored.'}
             {mode === 'direct' && 'Calls the API from your browser. Works when the API allows CORS; otherwise the browser blocks the response.'}
             {proxyOk === false && mode !== 'mock' && (proxyInfo?.configured === false ? ' Proxy: deployed but not enabled.' : ' Proxy: not available on this host.')}
           </p>

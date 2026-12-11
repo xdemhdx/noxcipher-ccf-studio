@@ -55,28 +55,29 @@ npm run build
 
 The script fills in the checkout path, the current user and the Node path, then enables both services.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare (Workers with static assets)
 
-The frontend is a static site.
+`wrangler.jsonc` deploys `dist/` as static assets plus a small Worker (`worker/index.js`) that only handles `/api/*`. With Workers Builds connected to this repo:
 
 | Setting | Value |
 |---|---|
-| Framework preset | None (Vite) |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
+| Deploy command | `npx wrangler deploy` |
 | Node version | `22` (`.nvmrc`) |
 
-`public/_headers` adds basic security headers. Add the custom domain `ccf.noxcipher.site` in the Pages project.
+`public/_headers` adds basic security headers. The custom domain `ccf.noxcipher.site` is set on the Worker.
 
-### Playground proxy on Pages (optional)
+### Playground proxy (optional)
 
-`functions/api/health.js` and `functions/api/proxy.js` are Cloudflare Pages Functions that give the playground a **Proxy** mode on Pages, for APIs that block browser calls (CORS). They are off until you set a secret:
+The Worker gives the playground a **Proxy** mode for APIs that block browser calls (CORS). It is off until you add a secret:
 
-1. Pages project > **Settings > Variables and Secrets** > add `CCF_PROXY_TOKEN` (type *Secret*, a long random value, e.g. `openssl rand -hex 32`) for Production.
-2. Redeploy.
-3. In the playground choose **Proxy** and paste the token. It stays in memory for the tab.
+```bash
+npx wrangler secret put CCF_PROXY_TOKEN   # paste a long random value, e.g. from: openssl rand -hex 32
+```
 
-Without the token every proxy call is refused, so the public site is not an open relay. The function blocks localhost, private and metadata addresses, does not follow redirects, strips cookies and never logs requests. **Direct** mode needs no proxy and works for any API that allows CORS.
+(or Worker > **Settings > Variables and Secrets** > add `CCF_PROXY_TOKEN` as a *Secret*). In the playground choose **Proxy** and paste the token; it stays in memory for the tab.
+
+Without the token every proxy call is refused, so the public site is not an open relay. The proxy blocks localhost, private and metadata addresses, does not follow redirects, strips cookies and never logs requests. **Direct** mode needs no proxy and works for any API that allows CORS.
 
 ## Optional dev proxy
 
@@ -122,7 +123,9 @@ src/
   store/               Zustand store (undo/redo), IndexedDB autosave, derived generation
   ui/                  React components (canvas, palette, inspector, panels, playground, schema designer)
   examples/            demonstration templates
-server/proxy.mjs       optional dev proxy
+server/proxy.mjs       optional dev proxy (Node)
+server/edgeProxy.js    same proxy for the Cloudflare Worker
+worker/index.js        Worker entry: /api/* -> proxy, everything else -> static assets
 tests/                 Vitest suites
 ```
 

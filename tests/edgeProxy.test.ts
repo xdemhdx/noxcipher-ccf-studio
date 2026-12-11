@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { handleProxy, isBlockedHost } from '../server/pagesProxy.js';
+import { handleProxy, isBlockedHost } from '../server/edgeProxy.js';
 
 const req = (body: unknown, headers: Record<string, string> = {}) =>
   new Request('https://ccf.noxcipher.site/api/proxy', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ccf-studio': '1', ...headers }, body: JSON.stringify(body) });
 const env = { CCF_PROXY_TOKEN: 'test-token-123' };
 const ok = { 'x-ccf-proxy-token': 'test-token-123' };
 
-describe('Cloudflare Pages proxy function', () => {
+describe('Cloudflare edge proxy', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('is disabled without CCF_PROXY_TOKEN', async () => {
