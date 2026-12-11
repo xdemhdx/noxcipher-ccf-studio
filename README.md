@@ -66,7 +66,17 @@ The frontend is a static site.
 | Build output directory | `dist` |
 | Node version | `22` (`.nvmrc`) |
 
-`public/_headers` adds basic security headers. Add the custom domain `ccf.noxcipher.site` in the Pages project. On Pages there is no `/api`, so the playground offers mock and direct modes only. The proxy is a development tool and is not part of the static deployment.
+`public/_headers` adds basic security headers. Add the custom domain `ccf.noxcipher.site` in the Pages project.
+
+### Playground proxy on Pages (optional)
+
+`functions/api/health.js` and `functions/api/proxy.js` are Cloudflare Pages Functions that give the playground a **Proxy** mode on Pages, for APIs that block browser calls (CORS). They are off until you set a secret:
+
+1. Pages project > **Settings > Variables and Secrets** > add `CCF_PROXY_TOKEN` (type *Secret*, a long random value, e.g. `openssl rand -hex 32`) for Production.
+2. Redeploy.
+3. In the playground choose **Proxy** and paste the token. It stays in memory for the tab.
+
+Without the token every proxy call is refused, so the public site is not an open relay. The function blocks localhost, private and metadata addresses, does not follow redirects, strips cookies and never logs requests. **Direct** mode needs no proxy and works for any API that allows CORS.
 
 ## Optional dev proxy
 
@@ -76,6 +86,7 @@ The frontend is a static site.
 - Requires the `X-CCF-Studio: 1` header, accepts only GET/POST over http(s), and refuses URL-embedded credentials.
 - Blocks loopback, private, link-local, CGNAT and metadata destinations (resolved by DNS before the request), and does not follow redirects. Set `CCF_PROXY_ALLOW_PRIVATE=1` to test internal APIs.
 - Never logs headers or bodies; only method, origin, path and status.
+- Optional `CCF_PROXY_TOKEN`: when set, callers must send it in `X-CCF-Proxy-Token`.
 - Run it only on hosts you control. Anyone who can reach the web server can use it to send requests.
 
 ## Using the exported package

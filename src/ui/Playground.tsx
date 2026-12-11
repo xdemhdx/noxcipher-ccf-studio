@@ -23,20 +23,21 @@ export const isMockHost = (url: string) => { try { return /(^|\.)contoso\.exampl
 
 class NotMockedError extends Error {}
 
-async function execute(mode: Mode, method: string, url: string, headers: Record<string, string>, body?: string): Promise<HttpResult> {
+async function execute(mode: Mode, method: string, url: string, headers: Record<string, string>, body?: string, proxyToken = ''): Promise<HttpResult> {
   if (mode === 'mock') {
     if (!isMockHost(url)) {
       let host = url;
       try { host = new URL(url).hostname; } catch { /* keep raw */ }
-      throw new NotMockedError(`Mock mode only simulates the demo APIs on *.contoso.example and never contacts ${host}. Switch to Dev proxy to call the real API.`);
+      throw new NotMockedError(`Mock mode only simulates the demo APIs on *.contoso.example and never contacts ${host}. Switch to Direct or Proxy to call the real API.`);
     }
     await new Promise((r) => setTimeout(r, 120));
     return mockRequest(method, url, headers);
   }
   const t0 = performance.now();
   if (mode === 'proxy') {
-    const res = await fetch('/api/proxy', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ccf-studio': '1' }, body: JSON.stringify({ method, url, headers, body: method === 'GET' ? undefined : body }) });
-    const data = await res.json();
+    const res = await fetch('/api/proxy', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ccf-studio': '1', ...(proxyToken ? { 'x-ccf-proxy-token': proxyToken } : {}) }, body: JSON.stringify({ method, url, headers, body: method === 'GET' ? undefined : body }) });
+    let data: { status?: number; error?: string };
+    try { data = await res.json(); } catch { throw new Error(`No proxy is available at /api/proxy (HTTP ${res.status})`); }
     if (!res.ok && !data.status) throw new Error(data.error ?? `Proxy error ${res.status}`);
     return data as HttpResult;
   }
@@ -110,7 +111,9 @@ export function Playground() {
   const dynamicParams: UiParam[] = (gen?.resolved.dynamic ?? []).flatMap((d) => (Array.isArray(d.data.config.params) ? (d.data.config.params as UiParam[]) : []));
 
   const [mode, setMode] = useState<Mode>('mock');
-  const [proxyOk, setProxyOk] = useState<boolean | null>(null);
+  const [proxyInfo, setProxyInfo] = useState<{ ok: boolean; requiresToken: boolean; configured: boolean } | null>(null);
+  const proxyOk = proxyInfo ? proxyInfo.ok : null;
+  const [proxyToken, setProxyToken] = useState('');
   const [testParams, setTestParams] = useState<Record<string, string>>({});
   const [creds, setCreds] = useState<Creds>(emptyCreds);
   const [req, setReq] = useState<Req>(() => buildFromWorkflow(project.nodes, active, {}));
@@ -122,7 +125,17 @@ export function Playground() {
   const [allEvents, setAllEvents] = useState<unknown[]>([]);
   const [jwtInput, setJwtInput] = useState('');
 
-  useEffect(() => { fetch('/api/health').then((r) => setProxyOk(r.ok)).catch(() => setProxyOk(false)); }, []);
+  // Static hosts (Cloudflare Pages) answer /api/health with index.html, so require the JSON reply.
+  useEffect(() => {
+    fetch('/api/health', { headers: { accept: 'application/json' } })
+      .then(async (r) => {
+        if (!(r.headers.get('content-type') ?? '').includes('application/json')) return setProxyInfo({ ok: false, requiresToken: false, configured: false });
+        const d = await r.json();
+        setProxyInfo({ ok: d?.ok === true, requiresToken: d?.requiresToken === true, configured: d?.configured !== false });
+      })
+      .catch(() => setProxyInfo({ ok: false, requiresToken: false, configured: false }));
+  }, []);
+  const realMode: Mode = proxyOk ? 'proxy' : 'direct';
 
   const json = useMemo(() => { if (!res) return undefined; try { return JSON.parse(res.body); } catch { return undefined; } }, [res]);
   const eventsPaths = list(gen?.resolved.events?.data.config.eventsJsonPaths);
@@ -152,7 +165,7 @@ export function Playground() {
     try {
       const headers = { ...Object.fromEntries(r.headers.filter((h) => h.key).map((h) => [h.key, h.value])), ...authHeaders() };
       if (r.method === 'POST' && !Object.keys(headers).some((k) => k.toLowerCase() === 'content-type')) headers['Content-Type'] = 'application/json';
-      const out = await execute(mode, r.method, url, headers, r.body);
+      const out = await execute(mode, r.method, url, headers, r.body, proxyToken);
       setRes(out);
       let parsed: unknown;
       try { parsed = JSON.parse(out.body); } catch { parsed = undefined; }
@@ -162,7 +175,7 @@ export function Playground() {
       st().addLog(out.status < 400 ? 'info' : 'warn', `Playground ${mode}: ${r.method} ${url.split('?')[0]} -> ${out.status} (${out.durationMs} ms)`);
     } catch (e) {
       const msg = (e as Error).message;
-      setErr(mode === 'direct' ? `${msg}. The browser blocked the request (usually CORS). Use the development proxy or mock mode.` : msg);
+      setErr(mode === 'direct' ? `${msg}. The browser blocked the request, usually because the API does not allow CORS. Use Proxy mode where available.` : msg);
       st().addLog('error', `Playground ${mode}: ${msg}`);
     } finally { setBusy(false); }
   };
@@ -177,13 +190,13 @@ export function Playground() {
         const body = c.isJsonRequest ? JSON.stringify({ [str(c.userNameKey, 'username') || 'username']: creds.username, [str(c.passwordKey, 'password') || 'password']: creds.password }) : new URLSearchParams({ [str(c.userNameKey, 'username') || 'username']: creds.username, [str(c.passwordKey, 'password') || 'password']: creds.password }).toString();
         const headers: Record<string, string> = { 'Content-Type': c.isJsonRequest ? 'application/json' : 'application/x-www-form-urlencoded', ...Object.fromEntries(kvs(c.headers).map((h) => [h.key, h.value])) };
         if (c.isCredentialsInHeaders) headers.Authorization = 'Basic ' + btoa(`${creds.username}:${creds.password}`);
-        out = await execute(mode, str(c.tokenEndpointHttpMethod) === 'Get' ? 'GET' : 'POST', str(c.tokenEndpoint), headers, c.isCredentialsInHeaders ? undefined : body);
+        out = await execute(mode, str(c.tokenEndpointHttpMethod) === 'Get' ? 'GET' : 'POST', str(c.tokenEndpoint), headers, c.isCredentialsInHeaders ? undefined : body, proxyToken);
       } else {
         const form = new URLSearchParams({ grant_type: 'client_credentials', client_id: creds.clientId, client_secret: creds.clientSecret });
         if (str(c.scope)) form.set('scope', str(c.scope));
         const u = new URL(str(c.tokenEndpoint));
         for (const q of kvs(c.tokenEndpointQueryParameters)) u.searchParams.set(q.key, q.value);
-        out = await execute(mode, 'POST', u.toString(), { 'Content-Type': 'application/x-www-form-urlencoded', ...Object.fromEntries(kvs(c.tokenEndpointHeaders).map((h) => [h.key, h.value])) }, form.toString());
+        out = await execute(mode, 'POST', u.toString(), { 'Content-Type': 'application/x-www-form-urlencoded', ...Object.fromEntries(kvs(c.tokenEndpointHeaders).map((h) => [h.key, h.value])) }, form.toString(), proxyToken);
       }
       const data = JSON.parse(out.body);
       const path = auth.data.kind === 'auth.jwt' ? str(c.jwtTokenJsonPath) || '$.access_token' : '$.access_token';
@@ -277,28 +290,31 @@ export function Playground() {
         <div className="border-b border-line p-3">
           <div className="label mb-2">Execution mode</div>
           <div className="flex gap-1">
-            {([['mock', 'Mock (in browser)'], ['proxy', 'Dev proxy'], ['direct', 'Direct']] as const).map(([m, label]) => (
-              <button key={m} className="tab !text-[12px]" aria-selected={mode === m} onClick={() => setMode(m)} disabled={m === 'proxy' && proxyOk === false} title={m === 'proxy' && proxyOk === false ? 'Development proxy not running (npm run proxy)' : undefined}>{label}</button>
+            {([['mock', 'Mock (in browser)'], ['proxy', 'Proxy'], ['direct', 'Direct']] as const).map(([m, label]) => (
+              <button key={m} className="tab !text-[12px]" aria-selected={mode === m} onClick={() => setMode(m)} disabled={m === 'proxy' && proxyOk === false} title={m === 'proxy' && proxyOk === false ? (proxyInfo?.configured === false ? 'Proxy is deployed but not enabled (set CCF_PROXY_TOKEN)' : 'No proxy on this host') : undefined}>{label}</button>
             ))}
           </div>
           <p className="mt-2 text-[11.5px] leading-[1.5] text-faint">
             {mode === 'mock' && 'Synthetic API that runs entirely in the browser. Routes: /v1/audit, /api/v2/events, /alerts, /logs, /oauth2/token.'}
-            {mode === 'proxy' && 'Sends the request through the self-hosted development proxy on this server. Credentials go only to that proxy and the target API; nothing is logged or stored.'}
-            {mode === 'direct' && 'Calls the API from your browser. Most APIs block this with CORS.'}
-            {proxyOk === false && mode !== 'mock' && ' Dev proxy: not detected.'}
+            {mode === 'proxy' && 'Sends the request through this site\'s own proxy (local dev server or Cloudflare Pages Function). Credentials go only to that proxy and the target API; nothing is logged or stored.'}
+            {mode === 'direct' && 'Calls the API from your browser. Works when the API allows CORS; otherwise the browser blocks the response.'}
+            {proxyOk === false && mode !== 'mock' && (proxyInfo?.configured === false ? ' Proxy: deployed but not enabled.' : ' Proxy: not available on this host.')}
           </p>
+          {mode === 'proxy' && proxyInfo?.requiresToken && (
+            <input className="input mono mt-2" type="password" autoComplete="off" placeholder="Proxy access token" value={proxyToken} onChange={(e) => setProxyToken(e.target.value)} title="Value of CCF_PROXY_TOKEN. Kept in memory only." />
+          )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="border-b border-line p-3">
-            <div className="mb-2 flex items-center justify-between"><span className="label">Request</span><button className="btn btn-sm" onClick={() => { const r = buildFromWorkflow(project.nodes, active, testParams); setReq(r); if (mode === 'mock' && r.url && !isMockHost(r.url) && proxyOk) setMode('proxy'); }}><RefreshCw size={12} /> Load from workflow</button></div>
+            <div className="mb-2 flex items-center justify-between"><span className="label">Request</span><button className="btn btn-sm" onClick={() => { const r = buildFromWorkflow(project.nodes, active, testParams); setReq(r); if (mode === 'mock' && r.url && !isMockHost(r.url)) setMode(realMode); }}><RefreshCw size={12} /> Load from workflow</button></div>
             <div className="flex gap-1">
               <select className="input mono !w-[84px]" value={req.method} onChange={(e) => setReq({ ...req, method: e.target.value as Req['method'] })}><option>GET</option><option>POST</option></select>
               <input className="input mono" value={req.url} onChange={(e) => setReq({ ...req, url: e.target.value })} placeholder="https://api.contoso.example/v1/audit" spellCheck={false} />
             </div>
             {mode === 'mock' && req.url && !isMockHost(req.url) && (
               <div className="mt-2 flex items-center gap-2 rounded-lg border border-warn/30 px-2.5 py-1.5 text-[11.5px] text-warn">
-                <span className="flex-1">Mock mode does not call this host. Use Dev proxy for real APIs.</span>
-                {proxyOk && <button className="btn btn-sm" onClick={() => setMode('proxy')}>Use Dev proxy</button>}
+                <span className="flex-1">Mock mode does not call this host.</span>
+                <button className="btn btn-sm" onClick={() => setMode(realMode)}>Use {realMode === 'proxy' ? 'Proxy' : 'Direct'}</button>
               </div>
             )}
             <div className="label mb-1 mt-3">Query</div>
@@ -363,7 +379,7 @@ export function Playground() {
         {err && (
           <div className="flex items-center gap-3 border-b border-danger/30 bg-danger/5 px-3 py-2 text-[12.5px] text-danger-text">
             <span className="min-w-0 flex-1">{err}</span>
-            {mode === 'mock' && !isMockHost(req.url) && proxyOk && <button className="btn btn-sm shrink-0" onClick={() => { setMode('proxy'); setErr(null); }}>Switch to Dev proxy</button>}
+            {mode === 'mock' && !isMockHost(req.url) && <button className="btn btn-sm shrink-0" onClick={() => { setMode(realMode); setErr(null); }}>Switch to {realMode === 'proxy' ? 'Proxy' : 'Direct'}</button>}
           </div>
         )}
         <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
