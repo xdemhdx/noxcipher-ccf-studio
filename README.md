@@ -14,6 +14,7 @@ Target domain: `ccf.noxcipher.site` · License: MIT
 | Validation | Errors, warnings and info for required fields, auth compatibility, undocumented CCF properties, JSONPath syntax, missing dependencies, table schemas, DCR stream mismatches, template parameter references, ARM structure (JSON Schema/Ajv), pagination rules, KQL transformation limits and credential exposure. |
 | Import | ARM templates, Content Hub packages, Azure-Sentinel `*_ccp` files and bare RestApiPoller JSON are rebuilt as nodes. Unknown properties are preserved and merged back on export (round-trip). Literal credentials are removed on import. |
 | API playground | Mock API that runs entirely in the browser, an optional self-hosted dev proxy, or direct browser calls. Status/headers/body inspection, event-array detection, pagination stepping, OAuth2/JWT token requests, local JWT decoding and schema generation. |
+| OAuth tester | Test client credentials, authorization code (real sign-in popup, plus refresh) and username/password (JwtToken) token endpoints before building the connector. Checks the response against what CCF needs, detects whether the provider wants credentials in the body or a Basic header, and saves a working setup to the workflow as parameter names only. |
 | Schema designer | Infer columns from sample events, rename, retype, flatten nested JSON, pick TimeGenerated, preview mapped rows, auto or custom KQL. |
 | Project state | Undo/redo, IndexedDB autosave of non-sensitive configuration, project file save/load, six editable demonstration examples. |
 

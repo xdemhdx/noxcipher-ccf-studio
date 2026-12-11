@@ -43,7 +43,7 @@
   li { margin-bottom: 1.4mm; }
   li::marker { color: var(--muted); }
   figure { margin: 1mm 0 4mm; break-inside: avoid; }
-  figure img { width: 100%; height: 74mm; object-fit: cover; object-position: top left; display: block; border: 1px solid var(--line); border-radius: 2.5mm; }
+  figure img { width: 100%; height: 64mm; object-fit: cover; object-position: top left; display: block; border: 1px solid var(--line); border-radius: 2.5mm; }
   figcaption { margin-top: 2mm; font: 400 8pt var(--mono); color: var(--muted); }
   .note { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 2mm; padding: 3mm 4mm; margin: 0 0 4mm; background: #fbfbf9; break-inside: avoid; }
   .note.warn { border-left-color: #c98a14; }
@@ -152,6 +152,7 @@
     <li><span class="n">03</span>The workspace<span class="d">Toolbar, palette, canvas, inspector, bottom panel</span></li>
     <li><span class="n">04</span>Components<span class="d">Every node and its CCF support level</span></li>
     <li><span class="n">05</span>API playground<span class="d">Mock, Direct and Proxy modes</span></li>
+    <li><span class="n">05b</span>OAuth tester<span class="d">Test token endpoints before building</span></li>
     <li><span class="n">06</span>Schema designer<span class="d">Columns, TimeGenerated and KQL</span></li>
     <li><span class="n">07</span>Validation<span class="d">What gets checked before export</span></li>
     <li><span class="n">08</span>Export and deploy<span class="d">ZIP contents, standalone and Content Hub</span></li>
@@ -286,6 +287,24 @@
   </ol>
   <h3>Temporary credentials</h3>
   <p>The credentials box follows the workflow's auth node and is optional. Values stay in memory only; they are never saved or exported.</p>
+</section>
+
+<!-- 05b OAUTH -->
+<section>
+  <div class="label eyebrow"><b>05b</b> OAuth tester</div>
+  <h2>Test the login first<span class="dot">.</span></h2>
+  <p>The <strong>OAuth</strong> view tests a provider's token endpoint on its own, before you build the workflow. It uses the same Mock / Proxy / Direct setting and proxy token as the playground.</p>
+  <figure><img src="img/13-oauth.png" /><figcaption>Authorization code test against the demo provider, with refresh.</figcaption></figure>
+  <table>
+    <tr><th style="width:26%">Grant type</th><th>How it is tested</th><th style="width:26%">Saved as</th></tr>
+    <tr><td>Client credentials</td><td>Requests a token with the client ID and secret.</td><td>OAuth2 <code>client_credentials</code></td></tr>
+    <tr><td>Authorization code</td><td><strong>Sign in</strong> opens the provider's page in a popup; the code returns to <code>/oauth/callback</code> and is exchanged. <strong>Test refresh</strong> checks the refresh token.</td><td>OAuth2 <code>authorization_code</code> with the Sentinel redirect URI</td></tr>
+    <tr><td>Username / password</td><td>Sends the credentials as JSON, form or a Basic header.</td><td>JwtToken</td></tr>
+  </table>
+  <h3>What is checked</h3>
+  <p>HTTPS, HTTP status (with the OAuth error explained), the access token, <code>token_type</code> Bearer, <code>expires_in</code>, granted scopes, a refresh token for authorization code, and JWT expiry and audience. With <strong>Auto</strong>, the request is sent with the secret in the body first and then in a Basic header, and the result says which one the provider accepts.</p>
+  <div class="note"><p><strong>Authorization code setup:</strong> add the CCF Studio callback URL shown in the view to the app registration while testing. Exported templates always use Sentinel's fixed redirect URI.</p></div>
+  <p><strong>Save to workflow</strong> stores the settings with parameter names only; <strong>Use token in Playground</strong> passes the token on. Credentials stay in the tab's memory. Grant types CCF cannot use are not offered.</p>
 </section>
 
 <!-- 06 SCHEMA -->

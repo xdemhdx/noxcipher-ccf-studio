@@ -5,6 +5,7 @@ import { useStore } from '../store/project';
 import { BottomPanel } from './BottomPanel';
 import { Canvas } from './Canvas';
 import { Inspector } from './Inspector';
+import { OAuthTester } from './OAuthTester';
 import { Palette } from './Palette';
 import { Playground } from './Playground';
 import { SchemaDesigner } from './SchemaDesigner';
@@ -38,6 +39,7 @@ export function App() {
               <div className="min-h-0 flex-1">
                 {view === 'canvas' && <Canvas />}
                 {view === 'playground' && <Playground />}
+                {view === 'oauth' && <OAuthTester />}
                 {view === 'schema' && <SchemaDesigner />}
               </div>
               <BottomPanel />

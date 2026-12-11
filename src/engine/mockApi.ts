@@ -61,10 +61,13 @@ function json(status: number, body: unknown, extraHeaders: Record<string, string
  *   /api/v2/events     page numbers   ?page=&per_page=  -> { results, page, total_pages, total }
  *   /alerts            offset         ?offset=&limit=   -> { alerts: [...] }
  *   /logs              next URL       ?cursor=          -> { items: [...], next: "https://..." }
- *   /oauth2/token      token endpoint -> { access_token: <unsigned demo JWT>, expires_in }
+ *   /oauth2/token      token endpoint: client_credentials, authorization_code, refresh_token and
+ *                      username/password (JwtToken). Client credentials may be in the body or a
+ *                      Basic header; a missing client id gives 401 invalid_client. Codes from the
+ *                      mock sign-in look like "mock-code.<base64 scope>"; offline_access adds a refresh token.
  *   anything else      a single page  -> { value: [...] }
  */
-export function mockRequest(_method: string, rawUrl: string, headers: Record<string, string>): HttpResult {
+export function mockRequest(_method: string, rawUrl: string, headers: Record<string, string>, body?: string): HttpResult {
   const start = performance.now();
   let url: URL;
   try { url = new URL(rawUrl); } catch { return { ...json(400, { error: 'invalid URL' }), durationMs: 0, url: rawUrl }; }
@@ -74,10 +77,7 @@ export function mockRequest(_method: string, rawUrl: string, headers: Record<str
   let res: Omit<HttpResult, 'durationMs' | 'url'>;
 
   if (path.endsWith('/oauth2/token') || path.endsWith('/token')) {
-    const header = btoa(JSON.stringify({ alg: 'none', typ: 'JWT' })).replace(/=+$/, '');
-    const now = Math.floor(Date.now() / 1000);
-    const payload = btoa(JSON.stringify({ iss: 'https://auth.contoso.example', sub: 'demo-client', aud: 'api.contoso.example', scope: 'audit.read', iat: now, exp: now + 3600 })).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-    res = json(200, { access_token: `${header}.${payload}.synthetic`, token_type: 'Bearer', expires_in: 3600 });
+    res = mockToken(headers, body);
   } else if (!hasAuth && !path.endsWith('/public')) {
     res = json(401, { error: 'unauthorized', message: 'Mock API expects an Authorization or X-Api-Key header (any value).' });
   } else if (path.endsWith('/v1/audit')) {
@@ -107,4 +107,66 @@ export function mockRequest(_method: string, rawUrl: string, headers: Record<str
     res = json(200, { value: Array.from({ length: 5 }, (_, i) => auditEvent(i)) });
   }
   return { ...res, durationMs: Math.round((performance.now() - start) * 100) / 100 + 12, url: url.toString() };
+}
+
+// ---------------------------------------------------------------------------------------
+// Mock OAuth 2.0 / JWT token server
+// ---------------------------------------------------------------------------------------
+
+const b64url = (s: string) => btoa(s).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+
+function mockJwt(sub: string, scope: string, ttl: number): string {
+  const now = Math.floor(Date.now() / 1000);
+  return `${b64url(JSON.stringify({ alg: 'none', typ: 'JWT' }))}.${b64url(JSON.stringify({ iss: 'https://auth.contoso.example', sub, aud: 'api.contoso.example', scope, iat: now, exp: now + ttl }))}.synthetic`;
+}
+
+function parseBody(headers: Record<string, string>, body?: string): Record<string, string> {
+  if (!body) return {};
+  const ct = Object.entries(headers).find(([k]) => k.toLowerCase() === 'content-type')?.[1] ?? '';
+  if (ct.includes('json') || body.trim().startsWith('{')) {
+    try { const o = JSON.parse(body); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])); } catch { return {}; }
+  }
+  return Object.fromEntries(new URLSearchParams(body));
+}
+
+export const MOCK_CODE_PREFIX = 'mock-code.';
+
+function mockToken(headers: Record<string, string>, body?: string): Omit<HttpResult, 'durationMs' | 'url'> {
+  const form = parseBody(headers, body);
+  const authz = Object.entries(headers).find(([k]) => k.toLowerCase() === 'authorization')?.[1] ?? '';
+  let basicUser = '';
+  if (/^basic\s+/i.test(authz)) { try { basicUser = atob(authz.replace(/^basic\s+/i, '')).split(':')[0]; } catch { /* ignore */ } }
+  const grant = form.grant_type;
+  const err = (status: number, error: string, description: string) => json(status, { error, error_description: description });
+
+  if (!grant) {
+    // JwtToken style: username/password in the body or a Basic header.
+    const user = basicUser || form.username || form.user || form.client_id || Object.values(form)[0];
+    if (!user) return err(400, 'invalid_request', 'Send credentials in the body or a Basic authorization header.');
+    return json(200, { access_token: mockJwt(user, 'audit.read', 3600), token_type: 'Bearer', expires_in: 3600 });
+  }
+  const clientId = basicUser || form.client_id;
+  if (!clientId) return err(401, 'invalid_client', 'Client authentication failed: no client_id in the body or Basic header.');
+  const scope = form.scope ?? '';
+  switch (grant) {
+    case 'client_credentials':
+      return json(200, { access_token: mockJwt(clientId, scope || 'audit.read', 3600), token_type: 'Bearer', expires_in: 3600, scope: scope || 'audit.read' });
+    case 'authorization_code': {
+      if (!form.code) return err(400, 'invalid_request', 'Missing code.');
+      if (!form.code.startsWith(MOCK_CODE_PREFIX)) return err(400, 'invalid_grant', 'The authorization code is invalid or expired.');
+      let granted = 'audit.read';
+      try { granted = atob(form.code.slice(MOCK_CODE_PREFIX.length)) || granted; } catch { /* default */ }
+      const out: Record<string, unknown> = { access_token: mockJwt('user@contoso.example', granted, 3600), token_type: 'Bearer', expires_in: 3600, scope: granted };
+      if (/\boffline_access\b/.test(granted)) out.refresh_token = 'mock-refresh.' + b64url(granted);
+      return json(200, out);
+    }
+    case 'refresh_token': {
+      if (!form.refresh_token?.startsWith('mock-refresh.')) return err(400, 'invalid_grant', 'The refresh token is invalid or expired.');
+      let granted = 'audit.read';
+      try { granted = atob(form.refresh_token.slice('mock-refresh.'.length).replace(/-/g, '+').replace(/_/g, '/')) || granted; } catch { /* default */ }
+      return json(200, { access_token: mockJwt('user@contoso.example', granted, 3600), token_type: 'Bearer', expires_in: 3600, scope: granted, refresh_token: form.refresh_token });
+    }
+    default:
+      return err(400, 'unsupported_grant_type', `Grant type ${grant} is not supported.`);
+  }
 }

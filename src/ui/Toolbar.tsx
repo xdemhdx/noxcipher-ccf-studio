@@ -1,4 +1,4 @@
-import { CircleCheck, Download, FilePlus, FlaskConical, FolderOpen, LayoutGrid, Package, Redo2, Save, Table2, Undo2, Upload, Workflow } from 'lucide-react';
+import { CircleCheck, Download, KeyRound, FilePlus, FlaskConical, FolderOpen, LayoutGrid, Package, Redo2, Save, Table2, Undo2, Upload, Workflow } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { importText } from '../engine/import';
 import { sanitizeProject } from '../engine/secrets';
@@ -38,6 +38,7 @@ export function Toolbar() {
   const views: { id: View; label: string; icon: React.ReactNode }[] = [
     { id: 'canvas', label: 'Workflow', icon: <Workflow size={13} /> },
     { id: 'playground', label: 'Playground', icon: <FlaskConical size={13} /> },
+    { id: 'oauth', label: 'OAuth', icon: <KeyRound size={13} /> },
     { id: 'schema', label: 'Schema', icon: <Table2 size={13} /> },
   ];
 

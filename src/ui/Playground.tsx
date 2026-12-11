@@ -2,15 +2,15 @@ import { ArrowRight, KeyRound, RefreshCw, Send, ShieldCheck, Table2, X } from 'l
 import { useEffect, useMemo, useState } from 'react';
 import { evaluateJsonPath, findEventArrays, selectEvents } from '../engine/jsonpath';
 import { decodeJwt } from '../engine/jwt';
-import { mockRequest, type HttpResult } from '../engine/mockApi';
+import type { HttpResult } from '../engine/mockApi';
 import { inferSchema } from '../engine/schemaInfer';
 import { kvs, list, num, str } from '../engine/resolve';
 import type { GraphNode, KV, UiParam } from '../model/types';
 import { useDerived } from '../store/derived';
 import { useStore } from '../store/project';
 import { CodeEditor } from './CodeEditor';
+import { execute, isMockHost, type Mode, useProxyInfo } from './transport';
 
-type Mode = 'mock' | 'proxy' | 'direct';
 interface Req { method: 'GET' | 'POST'; url: string; headers: KV[]; query: KV[]; body: string }
 interface Creds { apiKey: string; username: string; password: string; clientId: string; clientSecret: string; bearer: string }
 const emptyCreds: Creds = { apiKey: '', username: '', password: '', clientId: '', clientSecret: '', bearer: '' };
@@ -18,35 +18,6 @@ const emptyCreds: Creds = { apiKey: '', username: '', password: '', clientId: ''
 // ---------------------------------------------------------------------------------------
 // Transport
 // ---------------------------------------------------------------------------------------
-
-/** Mock mode only simulates the demo hosts; anything else must go over the network. */
-export const isMockHost = (url: string) => { try { return /(^|\.)contoso\.example$/i.test(new URL(url).hostname); } catch { return false; } };
-
-class NotMockedError extends Error {}
-
-async function execute(mode: Mode, method: string, url: string, headers: Record<string, string>, body?: string, proxyToken = ''): Promise<HttpResult> {
-  if (mode === 'mock') {
-    if (!isMockHost(url)) {
-      let host = url;
-      try { host = new URL(url).hostname; } catch { /* keep raw */ }
-      throw new NotMockedError(`Mock mode only simulates the demo APIs on *.contoso.example and never contacts ${host}. Switch to Direct or Proxy to call the real API.`);
-    }
-    await new Promise((r) => setTimeout(r, 120));
-    return mockRequest(method, url, headers);
-  }
-  const t0 = performance.now();
-  if (mode === 'proxy') {
-    const res = await fetch('/api/proxy', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ccf-studio': '1', ...(proxyToken ? { 'x-ccf-proxy-token': proxyToken } : {}) }, body: JSON.stringify({ method, url, headers, body: method === 'GET' ? undefined : body }) });
-    let data: { status?: number; error?: string };
-    try { data = await res.json(); } catch { throw new Error(`No proxy is available at /api/proxy (HTTP ${res.status})`); }
-    if (!res.ok && !data.status) throw new Error(data.error ?? `Proxy error ${res.status}`);
-    return data as HttpResult;
-  }
-  const res = await fetch(url, { method, headers, body: method === 'GET' ? undefined : body, credentials: 'omit', mode: 'cors' });
-  const h: Record<string, string> = {};
-  res.headers.forEach((v, k) => (h[k] = v));
-  return { status: res.status, statusText: res.statusText, headers: h, body: await res.text(), durationMs: Math.round(performance.now() - t0), url };
-}
 
 const fmtTime = (d: Date, format: string) => {
   if (format === 'UnixTimestamp') return String(Math.floor(d.getTime() / 1000));
@@ -111,10 +82,13 @@ export function Playground() {
   const paging = gen?.resolved.paging;
   const dynamicParams: UiParam[] = (gen?.resolved.dynamic ?? []).flatMap((d) => (Array.isArray(d.data.config.params) ? (d.data.config.params as UiParam[]) : []));
 
-  const [mode, setMode] = useState<Mode>('mock');
-  const [proxyInfo, setProxyInfo] = useState<{ ok: boolean; requiresToken: boolean; configured: boolean } | null>(null);
+  const mode = useStore((s) => s.netMode);
+  const setMode = (m: Mode) => st().setNet({ netMode: m });
+  const proxyInfo = useProxyInfo();
   const proxyOk = proxyInfo ? proxyInfo.ok : null;
-  const [proxyToken, setProxyToken] = useState('');
+  const proxyToken = useStore((s) => s.proxyToken);
+  const setProxyToken = (t: string) => st().setNet({ proxyToken: t });
+  const handoff = useStore((s) => s.handoffToken);
   const [testParams, setTestParams] = useState<Record<string, string>>({});
   const [creds, setCreds] = useState<Creds>(emptyCreds);
   const [req, setReq] = useState<Req>(() => buildFromWorkflow(project.nodes, active, {}));
@@ -126,16 +100,8 @@ export function Playground() {
   const [allEvents, setAllEvents] = useState<unknown[]>([]);
   const [jwtInput, setJwtInput] = useState('');
 
-  // Static hosts (Cloudflare Pages) answer /api/health with index.html, so require the JSON reply.
-  useEffect(() => {
-    fetch('/api/health', { headers: { accept: 'application/json' } })
-      .then(async (r) => {
-        if (!(r.headers.get('content-type') ?? '').includes('application/json')) return setProxyInfo({ ok: false, requiresToken: false, configured: false });
-        const d = await r.json();
-        setProxyInfo({ ok: d?.ok === true, requiresToken: d?.requiresToken === true, configured: d?.configured !== false });
-      })
-      .catch(() => setProxyInfo({ ok: false, requiresToken: false, configured: false }));
-  }, []);
+  // A token obtained in the OAuth tester is handed over once and kept in this tab's memory only.
+  useEffect(() => { if (handoff) { setCreds((x) => ({ ...x, bearer: handoff })); setJwtInput(handoff); st().setNet({ handoffToken: null }); } }, [handoff]); // eslint-disable-line
   const realMode: Mode = proxyOk ? 'proxy' : 'direct';
 
   const json = useMemo(() => { if (!res) return undefined; try { return JSON.parse(res.body); } catch { return undefined; } }, [res]);

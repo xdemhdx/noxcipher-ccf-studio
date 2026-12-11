@@ -336,7 +336,7 @@ describe('playground helpers', () => {
     expect(mockRequest('GET', 'https://api.contoso.example/v1/audit', {}).status).toBe(401);
   });
   it('decodes JWTs locally', () => {
-    const tok = JSON.parse(mockRequest('POST', 'https://auth.contoso.example/oauth2/token', {}).body).access_token;
+    const tok = JSON.parse(mockRequest('POST', 'https://auth.contoso.example/oauth2/token', { 'Content-Type': 'application/x-www-form-urlencoded' }, 'grant_type=client_credentials&client_id=demo&client_secret=x').body).access_token;
     const d = decodeJwt(tok);
     expect(d.payload.iss).toBe('https://auth.contoso.example');
     expect(d.claims.find((c) => c.name === 'exp')?.note).toMatch(/expires in/);

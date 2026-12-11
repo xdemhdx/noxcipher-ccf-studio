@@ -4,7 +4,8 @@ import { canConnect, nodeDef } from '../registry/ccf';
 import { autoWire, makeNode, uid, layout } from '../engine/layout';
 import { blankProject } from '../examples';
 
-export type View = 'canvas' | 'playground' | 'schema';
+export type View = 'canvas' | 'playground' | 'oauth' | 'schema';
+export type NetMode = 'mock' | 'proxy' | 'direct';
 export type BottomTab = 'validation' | 'code' | 'diagnostics';
 export interface LogEntry { t: number; level: 'info' | 'warn' | 'error'; message: string }
 
@@ -17,6 +18,11 @@ interface State {
   lastCoalesce: { key: string; t: number } | null;
   selectedId: string | null;
   view: View;
+  /** Request transport shared by the playground and the OAuth tester. Memory only, never persisted. */
+  netMode: NetMode;
+  proxyToken: string;
+  /** Access token passed from the OAuth tester to the playground (consumed once). */
+  handoffToken: string | null;
   bottomTab: BottomTab;
   bottomOpen: boolean;
   bottomHeight: number;
@@ -44,6 +50,7 @@ interface State {
   redo: () => void;
   select: (id: string | null) => void;
   setView: (v: View) => void;
+  setNet: (patch: Partial<Pick<State, 'netMode' | 'proxyToken' | 'handoffToken'>>) => void;
   setBottom: (tab: BottomTab | null, open?: boolean) => void;
   setBottomHeight: (h: number) => void;
   setArtifact: (id: string) => void;
@@ -53,6 +60,8 @@ interface State {
   applySchema: (rows: SchemaRow[], tableName?: string) => void;
   /** Make sure endpoint -> response -> DCR -> table exists and wire nodes that have no connections yet. */
   ensureDataPath: () => void;
+  /** Replace the workflow's auth node (or add one) with the given kind and settings. Returns its id. */
+  setAuthNode: (kind: NodeKind, config: CcfNodeData['config']) => string;
 }
 
 const touch = (p: Project): Project => ({ ...p, updatedAt: new Date().toISOString() });
@@ -65,6 +74,9 @@ export const useStore = create<State>((set, get) => ({
   lastCoalesce: null,
   selectedId: null,
   view: 'canvas',
+  netMode: 'mock',
+  proxyToken: '',
+  handoffToken: null,
   bottomTab: 'validation',
   bottomOpen: true,
   bottomHeight: 220,
@@ -169,6 +181,7 @@ export const useStore = create<State>((set, get) => ({
   },
 
   select: (id) => set({ selectedId: id }),
+  setNet: (patch) => set(patch),
   setView: (view) => set({ view }),
   setBottom: (tab, open = true) => set(tab ? { bottomTab: tab, bottomOpen: open } : { bottomOpen: open }),
   setBottomHeight: (h) => set({ bottomHeight: Math.max(120, Math.min(h, window.innerHeight - 220)) }),
@@ -176,6 +189,19 @@ export const useStore = create<State>((set, get) => ({
   addLog: (level, message) => set({ log: [...get().log.slice(-299), { t: Date.now(), level, message }] }),
   setSampleEvents: (sampleEvents) => set({ sampleEvents }),
   setSaveState: (saveState) => set({ saveState }),
+
+  setAuthNode: (kind, config) => {
+    const existing = get().project.nodes.find((n) => n.data.kind.startsWith('auth.'));
+    if (existing) {
+      get().commit((p) => mapNode(p, existing.id, (n) => ({ ...n, data: { kind, config: { ...config }, title: undefined } })));
+      get().addLog('info', `Authentication set to ${nodeDef(kind).label} from the OAuth tester`);
+      return existing.id;
+    }
+    const id = get().addNode(kind, undefined, true);
+    get().commit((p) => mapNode(p, id, (n) => ({ ...n, data: { ...n.data, config: { ...config } } })));
+    get().addLog('info', `Added ${nodeDef(kind).label} from the OAuth tester`);
+    return id;
+  },
 
   ensureDataPath: () => {
     const added: string[] = [];
