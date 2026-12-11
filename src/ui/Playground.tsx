@@ -18,8 +18,21 @@ const emptyCreds: Creds = { apiKey: '', username: '', password: '', clientId: ''
 // Transport
 // ---------------------------------------------------------------------------------------
 
+/** Mock mode only simulates the demo hosts; anything else must go over the network. */
+export const isMockHost = (url: string) => { try { return /(^|\.)contoso\.example$/i.test(new URL(url).hostname); } catch { return false; } };
+
+class NotMockedError extends Error {}
+
 async function execute(mode: Mode, method: string, url: string, headers: Record<string, string>, body?: string): Promise<HttpResult> {
-  if (mode === 'mock') { await new Promise((r) => setTimeout(r, 120)); return mockRequest(method, url, headers); }
+  if (mode === 'mock') {
+    if (!isMockHost(url)) {
+      let host = url;
+      try { host = new URL(url).hostname; } catch { /* keep raw */ }
+      throw new NotMockedError(`Mock mode only simulates the demo APIs on *.contoso.example and never contacts ${host}. Switch to Dev proxy to call the real API.`);
+    }
+    await new Promise((r) => setTimeout(r, 120));
+    return mockRequest(method, url, headers);
+  }
   const t0 = performance.now();
   if (mode === 'proxy') {
     const res = await fetch('/api/proxy', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ccf-studio': '1' }, body: JSON.stringify({ method, url, headers, body: method === 'GET' ? undefined : body }) });
@@ -277,11 +290,17 @@ export function Playground() {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="border-b border-line p-3">
-            <div className="mb-2 flex items-center justify-between"><span className="label">Request</span><button className="btn btn-sm" onClick={() => setReq(buildFromWorkflow(project.nodes, active, testParams))}><RefreshCw size={12} /> Load from workflow</button></div>
+            <div className="mb-2 flex items-center justify-between"><span className="label">Request</span><button className="btn btn-sm" onClick={() => { const r = buildFromWorkflow(project.nodes, active, testParams); setReq(r); if (mode === 'mock' && r.url && !isMockHost(r.url) && proxyOk) setMode('proxy'); }}><RefreshCw size={12} /> Load from workflow</button></div>
             <div className="flex gap-1">
               <select className="input mono !w-[84px]" value={req.method} onChange={(e) => setReq({ ...req, method: e.target.value as Req['method'] })}><option>GET</option><option>POST</option></select>
               <input className="input mono" value={req.url} onChange={(e) => setReq({ ...req, url: e.target.value })} placeholder="https://api.contoso.example/v1/audit" spellCheck={false} />
             </div>
+            {mode === 'mock' && req.url && !isMockHost(req.url) && (
+              <div className="mt-2 flex items-center gap-2 rounded-lg border border-warn/30 px-2.5 py-1.5 text-[11.5px] text-warn">
+                <span className="flex-1">Mock mode does not call this host. Use Dev proxy for real APIs.</span>
+                {proxyOk && <button className="btn btn-sm" onClick={() => setMode('proxy')}>Use Dev proxy</button>}
+              </div>
+            )}
             <div className="label mb-1 mt-3">Query</div>
             {kvRows(req.query, (query) => setReq({ ...req, query }))}
             <div className="label mb-1 mt-3">Headers</div>
@@ -301,7 +320,7 @@ export function Playground() {
           )}
           <div className="border-b border-line p-3">
             <div className="label mb-2 flex items-center gap-1.5"><KeyRound size={12} /> Temporary credentials</div>
-            <p className="mb-2 text-[11.5px] text-faint">Kept in memory for this tab only. Never saved, exported or added to templates.</p>
+            <p className="mb-2 text-[11.5px] text-faint">Optional. Fields follow the workflow's authentication node; leave them empty if the API needs no credentials and no auth header is sent. Kept in memory for this tab only, never saved or exported.</p>
             {!auth && <div className="text-[12px] text-faint">No authentication node in the workflow.</div>}
             {authKind === 'auth.apikey' && <input className="input mono" type="password" autoComplete="off" placeholder="API key" value={creds.apiKey} onChange={(e) => setCreds({ ...creds, apiKey: e.target.value })} />}
             {(authKind === 'auth.basic' || authKind === 'auth.jwt') && (
@@ -341,7 +360,12 @@ export function Playground() {
             </>
           ) : <span className="text-muted">No response yet. Load the request from the workflow and send it.</span>}
         </div>
-        {err && <div className="border-b border-danger/30 bg-danger/5 px-3 py-2 text-[12.5px] text-danger-text">{err}</div>}
+        {err && (
+          <div className="flex items-center gap-3 border-b border-danger/30 bg-danger/5 px-3 py-2 text-[12.5px] text-danger-text">
+            <span className="min-w-0 flex-1">{err}</span>
+            {mode === 'mock' && !isMockHost(req.url) && proxyOk && <button className="btn btn-sm shrink-0" onClick={() => { setMode('proxy'); setErr(null); }}>Switch to Dev proxy</button>}
+          </div>
+        )}
         <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
           {(['body', 'headers', 'events', 'paging', 'jwt'] as const).map((t) => (
             <button key={t} className="tab !text-[12px]" aria-selected={tab === t} onClick={() => setTab(t)}>
