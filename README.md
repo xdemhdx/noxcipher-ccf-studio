@@ -49,12 +49,11 @@ npm run preview      # serves dist/ on 0.0.0.0:4173, /api -> proxy
 `deploy/systemd/` contains units that run both as services:
 
 ```bash
-sudo cp deploy/systemd/*.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now ccf-studio-proxy ccf-studio-web
+npm run build
+./deploy/install-services.sh
 ```
 
-Edit `User=` and the paths in the unit files if the checkout is not `/home/omar/ccf`.
+The script fills in the checkout path, the current user and the Node path, then enables both services.
 
 ## Deploy to Cloudflare Pages
 

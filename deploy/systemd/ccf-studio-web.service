@@ -5,10 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=omar
-WorkingDirectory=/home/omar/ccf
+User=__USER__
+WorkingDirectory=__APP_DIR__
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node /home/omar/ccf/node_modules/vite/bin/vite.js preview --host 0.0.0.0 --port 4173 --strictPort
+ExecStart=/usr/bin/node __APP_DIR__/node_modules/vite/bin/vite.js preview --host 0.0.0.0 --port 4173 --strictPort
 Restart=on-failure
 RestartSec=3
 
