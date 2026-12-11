@@ -81,7 +81,7 @@ npx wrangler secret put CCF_PROXY_TOKEN   # paste a long random value, e.g. from
 
 (or Worker > **Settings > Variables and Secrets** > add `CCF_PROXY_TOKEN` as a *Secret*). In the playground choose **Proxy** and paste the token; it stays in memory for the tab.
 
-Without the token every proxy call is refused, so the public site is not an open relay. The proxy blocks localhost, private and metadata addresses, does not follow redirects, strips cookies and never logs requests. **Direct** mode needs no proxy and works for any API that allows CORS.
+To give several people their own access, put comma-separated tokens in the secret (`tokenA,tokenB,tokenC`); removing one revokes only that one. Without a valid token every proxy call is refused, so the public site is not an open relay. The proxy blocks localhost, private and metadata addresses, does not follow redirects, strips cookies and never logs requests. **Direct** mode needs no proxy and works for any API that allows CORS.
 
 ## Optional dev proxy
 
@@ -91,7 +91,7 @@ Without the token every proxy call is refused, so the public site is not an open
 - Requires the `X-CCF-Studio: 1` header, accepts only GET/POST over http(s), and refuses URL-embedded credentials.
 - Blocks loopback, private, link-local, CGNAT and metadata destinations (resolved by DNS before the request), and does not follow redirects. Set `CCF_PROXY_ALLOW_PRIVATE=1` to test internal APIs.
 - Never logs headers or bodies; only method, origin, path and status.
-- Optional `CCF_PROXY_TOKEN`: when set, callers must send it in `X-CCF-Proxy-Token`.
+- Optional `CCF_PROXY_TOKEN` (one token or a comma-separated list): when set, callers must send one of them in `X-CCF-Proxy-Token`.
 - Run it only on hosts you control. Anyone who can reach the web server can use it to send requests.
 
 ## Using the exported package

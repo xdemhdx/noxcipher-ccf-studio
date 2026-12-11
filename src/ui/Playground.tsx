@@ -318,7 +318,7 @@ export function Playground() {
             {proxyOk === false && mode !== 'mock' && (proxyInfo?.configured === false ? ' Proxy: deployed but not enabled.' : ' Proxy: not available on this host.')}
           </p>
           {mode === 'proxy' && proxyInfo?.requiresToken && (
-            <input className="input mono mt-2" type="password" autoComplete="off" placeholder="Proxy access token" value={proxyToken} onChange={(e) => setProxyToken(e.target.value)} title="Value of CCF_PROXY_TOKEN. Kept in memory only." />
+            <input className="input mono mt-2" type="password" autoComplete="off" placeholder="Proxy access token" value={proxyToken} onChange={(e) => setProxyToken(e.target.value.trim())} title="Value of CCF_PROXY_TOKEN. Kept in memory only." />
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">

@@ -8,7 +8,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   @page { size: A4; margin: 18mm 17mm 20mm; }
+  @page {
+    @bottom-left { content: "NoxCipher CCF Studio Guide"; font: 400 7.5pt 'Geist', Arial, sans-serif; color: #8b9094; vertical-align: top; padding-top: 6mm; }
+    @bottom-right { content: counter(page); font: 400 7.5pt 'Geist Mono', monospace; color: #8b9094; vertical-align: top; padding-top: 6mm; }
+  }
   @page :first { margin: 0; }
+  @page back { margin: 0; }
   :root { --text: #08090a; --body: #33383b; --muted: #5b6064; --faint: #8b9094; --accent: #0fa968; --line: #e2e2de; --tint: #f4f4f1; --code: #f6f6f3;
     --sans: 'Geist', 'Inter', 'Segoe UI', Arial, sans-serif; --mono: 'Geist Mono', 'Cascadia Mono', Consolas, monospace; }
   * { box-sizing: border-box; }
@@ -74,6 +79,33 @@
   .cover .meta { margin-top: auto; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 14mm; border-top: 1px solid rgba(255,255,255,.1); padding-top: 6mm; }
   .cover .meta div { font: 400 9pt var(--mono); color: #ededea; margin-top: 1.5mm; }
 
+  /* References */
+  .refgroup { margin: 6mm 0 2mm; }
+  .refs { list-style: none; padding: 0; margin: 0 0 2mm; border-top: 1px solid var(--line); }
+  .refs li { display: grid; grid-template-columns: 9mm 1fr; gap: 0 3mm; padding: 3mm 0; margin: 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .refs .n { font: 500 8.5pt var(--mono); color: var(--accent); padding-top: .6mm; }
+  .refs .t { color: var(--text); font-weight: 600; font-size: 10.5pt; }
+  .refs .t small { font: 500 7.4pt var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-left: 2mm; font-weight: 500; }
+  .refs .d { color: var(--muted); font-size: 9.2pt; line-height: 1.5; margin: .6mm 0 1mm; }
+  .refs .u { font: 400 7.6pt var(--mono); color: var(--accent); word-break: break-all; }
+  .gloss { margin: 2mm 0 0; border-top: 1px solid var(--line); }
+  .gloss div { display: grid; grid-template-columns: 42mm 1fr; gap: 0 5mm; padding: 2.8mm 0; border-bottom: 1px solid var(--line); font-size: 9.6pt; color: var(--muted); line-height: 1.5; break-inside: avoid; }
+  .gloss b { font: 500 8.8pt var(--mono); color: var(--text); padding-top: .3mm; }
+
+  /* Back cover */
+  .back { page: back; break-before: page; height: 297mm; padding: 22mm 20mm; background: #08090a; color: #ededea; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .back::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 7mm 7mm;
+    -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 100%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 90% 60% at 50% 100%, #000 30%, transparent 75%); }
+  .back > * { position: relative; }
+  .back .label { color: #8b9094; }
+  .back h2 { color: #ededea; font-size: 30pt; letter-spacing: -.04em; line-height: 1; margin: 0 0 6mm; }
+  .back h2 .dim { color: #8b9094; }
+  .back h2 .dot { color: #3dffa2; }
+  .back p { color: #8b9094; font-size: 11pt; max-width: 120mm; }
+  .back .url { display: inline-block; margin-top: 4mm; font: 500 11pt var(--mono); color: #3dffa2; border: 1px solid rgba(255,255,255,.14); border-radius: 2mm; padding: 2.4mm 4mm; }
+  .back .foot { margin-top: auto; border-top: 1px solid rgba(255,255,255,.1); padding-top: 6mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
+  .back .fine { font-size: 8.5pt; color: #5b6064; max-width: 105mm; margin: 0; line-height: 1.55; }
+
   .toc { list-style: none; padding: 0; margin: 2mm 0 0; }
   .toc li { display: flex; gap: 5mm; padding: 2.6mm 0; border-bottom: 1px solid var(--line); margin: 0; font-size: 11pt; color: var(--text); }
   .toc .n { font: 500 9pt var(--mono); color: var(--faint); width: 8mm; padding-top: .7mm; }
@@ -125,8 +157,8 @@
     <li><span class="n">08</span>Export and deploy<span class="d">ZIP contents, standalone and Content Hub</span></li>
     <li><span class="n">09</span>Import<span class="d">Bring existing connectors back as a workflow</span></li>
     <li><span class="n">10</span>Secrets and security<span class="d">How credentials are kept out of templates</span></li>
-    <li><span class="n">11</span>Hosting and operations<span class="d">Cloudflare Worker, proxy token, self-hosting</span></li>
-    <li><span class="n">12</span>Troubleshooting<span class="d">Common errors and what they mean</span></li>
+    <li><span class="n">11</span>Troubleshooting<span class="d">Common errors and what they mean</span></li>
+    <li><span class="n">12</span>References<span class="d">Microsoft documentation, samples and glossary</span></li>
   </ol>
 </section>
 
@@ -249,7 +281,7 @@
   <h3>Using Proxy mode</h3>
   <ol class="steps">
     <li>Select <strong>Proxy</strong>. A <em>Proxy access token</em> box appears.</li>
-    <li>Paste the value of <code>CCF_PROXY_TOKEN</code> (see section 11). It is kept in memory for this tab only.</li>
+    <li>Paste the value of <code>CCF_PROXY_TOKEN</code> (ask whoever runs the site). It is kept in memory for this tab only.</li>
     <li>Enter the URL and any test credentials, then <strong>Send request</strong>.</li>
   </ol>
   <h3>Temporary credentials</h3>
@@ -367,66 +399,88 @@
     <li>Does not follow redirects, strips cookies, caps responses at 5 MB and times out after 30 seconds.</li>
     <li>Never logs headers or bodies.</li>
   </ul>
-  <div class="note warn"><p><strong>Treat the proxy token like a password.</strong> Anyone who has it can send requests through your site. Rotate it if it leaks (section 11).</p></div>
+  <div class="note warn"><p><strong>Treat the proxy token like a password.</strong> Anyone who has it can send requests through your site. Rotate it if it leaks.</p></div>
 </section>
 
-<!-- 11 HOSTING -->
+<!-- 11 TROUBLESHOOTING -->
 <section>
-  <div class="label eyebrow"><b>11</b> Hosting and operations</div>
-  <h2>Where it runs<span class="dot">.</span></h2>
-  <h3>Cloudflare (production)</h3>
-  <p>The site is a Cloudflare Worker with static assets, built by Workers Builds on every push to <code>main</code>. The Worker serves the built app and handles only <code>/api/health</code> and <code>/api/proxy</code>.</p>
-  <table>
-    <tr><th>Setting</th><th>Value</th></tr>
-    <tr><td>Build command</td><td><code>npm run build</code></td></tr>
-    <tr><td>Deploy command</td><td><code>npx wrangler deploy</code> (config in <code>wrangler.jsonc</code>)</td></tr>
-    <tr><td>Node version</td><td>22 (<code>.nvmrc</code>)</td></tr>
-    <tr><td>Proxy secret</td><td><code>CCF_PROXY_TOKEN</code> (Worker → Settings → Variables and Secrets)</td></tr>
-  </table>
-  <h3>Set or rotate the proxy token</h3>
-<pre>openssl rand -hex 32                      <span class="c"># generate a new value</span>
-npx wrangler secret put CCF_PROXY_TOKEN   <span class="c"># paste it when prompted</span></pre>
-  <p>Or edit the secret in the Cloudflare dashboard. The change applies within seconds; paste the new value in the playground. Deleting the secret turns the proxy off.</p>
-  <h3>Self-hosted (Linux server)</h3>
-<pre>npm ci
-npm run build
-./deploy/install-services.sh   <span class="c"># installs and starts two systemd services</span></pre>
-  <table>
-    <tr><th>Service</th><th>Listens on</th><th>Role</th></tr>
-    <tr><td>ccf-studio-web</td><td><code>0.0.0.0:4173</code></td><td>Serves the app; forwards <code>/api</code> to the proxy</td></tr>
-    <tr><td>ccf-studio-proxy</td><td><code>127.0.0.1:8787</code></td><td>Node proxy (optional <code>CCF_PROXY_TOKEN</code>)</td></tr>
-  </table>
-<pre>sudo systemctl restart ccf-studio-web     <span class="c"># after a new build</span></pre>
-  <h3>Development</h3>
-<pre>npm run dev       <span class="c"># Vite on 0.0.0.0:5173</span>
-npm run proxy     <span class="c"># proxy on 127.0.0.1:8787</span>
-npm test          <span class="c"># unit tests; CI runs these plus typecheck and build on every push</span></pre>
-</section>
-
-<!-- 12 TROUBLESHOOTING -->
-<section>
-  <div class="label eyebrow"><b>12</b> Troubleshooting</div>
+  <div class="label eyebrow"><b>11</b> Troubleshooting</div>
   <h2>Common messages<span class="dot">.</span></h2>
   <table>
     <tr><th style="width:38%">Message</th><th>Meaning and fix</th></tr>
     <tr><td>Mock mode only simulates the demo APIs on *.contoso.example…</td><td>Mock mode never contacts real hosts. Switch to <strong>Direct</strong> or <strong>Proxy</strong>.</td></tr>
     <tr><td>Failed to fetch. The browser blocked the request…</td><td>The API does not allow cross-origin calls from this site, often only when an auth header is sent. Use <strong>Proxy</strong> mode.</td></tr>
     <tr><td>Invalid or missing proxy access token</td><td>Paste the current <code>CCF_PROXY_TOKEN</code> value in the token box. It is cleared when the tab closes.</td></tr>
-    <tr><td>Proxy is not enabled on this deployment</td><td>The <code>CCF_PROXY_TOKEN</code> secret is not set on the Worker. Set it (section 11).</td></tr>
+    <tr><td>Proxy is not enabled on this deployment</td><td>The <code>CCF_PROXY_TOKEN</code> secret is not set on this site, so Proxy mode is off. Use Direct, or ask whoever runs the site to enable it.</td></tr>
     <tr><td>Destination … is a private, loopback or link-local address</td><td>The proxy blocks internal addresses by design. Self-hosted only: set <code>CCF_PROXY_ALLOW_PRIVATE=1</code> on a trusted network.</td></tr>
     <tr><td>Mock API expects an Authorization or X-Api-Key header</td><td>The demo API needs any value in the credentials box.</td></tr>
     <tr><td>Events tab shows 0 events</td><td>The <code>eventsJsonPaths</code> value does not match the response. The Events tab lists detected arrays; pick one.</td></tr>
     <tr><td>Validation: “No Authentication” is not supported</td><td>CCF has no anonymous auth type. Choose a supported auth node.</td></tr>
     <tr><td>Validation: possible credential in …</td><td>A secret-looking value is in a header, query parameter or URL. Replace it with a parameter.</td></tr>
   </table>
-  <h3>References</h3>
-  <ul>
-    <li><a href="https://learn.microsoft.com/azure/sentinel/data-connector-connection-rules-reference">RestApiPoller data connector reference</a> (Microsoft Learn)</li>
-    <li><a href="https://learn.microsoft.com/azure/sentinel/create-codeless-connector">Create a codeless connector</a> (Microsoft Learn)</li>
-    <li><a href="https://learn.microsoft.com/azure/sentinel/data-connector-ui-definitions-reference">Data connector definitions reference</a> (Microsoft Learn)</li>
-    <li><a href="https://github.com/Azure/Azure-Sentinel/tree/master/Solutions">Azure-Sentinel solutions</a> (GitHub)</li>
-  </ul>
-  <p style="margin-top:10mm; color: var(--faint); font-size: 8.5pt;">All examples, screenshots and data in this guide are synthetic and use contoso.example names. NoxCipher CCF Studio is released under the MIT license.</p>
 </section>
+
+<!-- 12 REFERENCES -->
+<section>
+  <div class="label eyebrow"><b>12</b> References</div>
+  <h2>Further reading<span class="dot">.</span></h2>
+  <p>The official documentation behind every resource CCF Studio generates. Links are printed in full for paper copies.</p>
+
+  <div class="label refgroup">Codeless Connector Framework</div>
+  <ol class="refs">
+    <li><span class="n">R1</span><div><div class="t">Create a codeless connector<small>Microsoft Learn</small></div><div class="d">End-to-end walkthrough: table, DCR, connector definition and polling connector, and how they fit together.</div><a class="u" href="https://learn.microsoft.com/azure/sentinel/create-codeless-connector">learn.microsoft.com/azure/sentinel/create-codeless-connector</a></div></li>
+    <li><span class="n">R2</span><div><div class="t">RestApiPoller data connector reference<small>Microsoft Learn</small></div><div class="d">Every auth, request, paging and response property the Inspector exposes, with allowed values.</div><a class="u" href="https://learn.microsoft.com/azure/sentinel/data-connector-connection-rules-reference">learn.microsoft.com/azure/sentinel/data-connector-connection-rules-reference</a></div></li>
+    <li><span class="n">R3</span><div><div class="t">Data connector definitions reference<small>Microsoft Learn</small></div><div class="d">The connector page schema: graph queries, sample queries, prerequisites and instruction steps.</div><a class="u" href="https://learn.microsoft.com/azure/sentinel/data-connector-ui-definitions-reference">learn.microsoft.com/azure/sentinel/data-connector-ui-definitions-reference</a></div></li>
+  </ol>
+
+  <div class="label refgroup">Azure Monitor and Sentinel</div>
+  <ol class="refs">
+    <li><span class="n">R4</span><div><div class="t">Data collection rules overview<small>Microsoft Learn</small></div><div class="d">Stream declarations, the transformKql step and output tables used by the generated DCR.</div><a class="u" href="https://learn.microsoft.com/azure/azure-monitor/essentials/data-collection-rule-overview">learn.microsoft.com/azure/azure-monitor/essentials/data-collection-rule-overview</a></div></li>
+    <li><span class="n">R5</span><div><div class="t">Logs Ingestion API overview<small>Microsoft Learn</small></div><div class="d">How the DCE and DCR receive data, and the custom table requirements such as TimeGenerated.</div><a class="u" href="https://learn.microsoft.com/azure/azure-monitor/logs/logs-ingestion-api-overview">learn.microsoft.com/azure/azure-monitor/logs/logs-ingestion-api-overview</a></div></li>
+    <li><span class="n">R6</span><div><div class="t">Kusto Query Language<small>Microsoft Learn</small></div><div class="d">Syntax for the transformation and sample queries written in the Schema designer.</div><a class="u" href="https://learn.microsoft.com/kusto/query/">learn.microsoft.com/kusto/query</a></div></li>
+  </ol>
+
+  <div class="label refgroup">Samples</div>
+  <ol class="refs">
+    <li><span class="n">R7</span><div><div class="t">Azure-Sentinel solutions<small>GitHub</small></div><div class="d">Published Content Hub solutions with CCF connectors. Useful as import tests and as patterns.</div><a class="u" href="https://github.com/Azure/Azure-Sentinel/tree/master/Solutions">github.com/Azure/Azure-Sentinel/tree/master/Solutions</a></div></li>
+  </ol>
+</section>
+
+<section>
+  <div class="label eyebrow"><b>12</b> References</div>
+  <h2>Glossary<span class="dot">.</span></h2>
+  <p>Terms used in this guide and in the CCF documentation.</p>
+  <div class="gloss">
+    <div><b>CCF</b><span>Codeless Connector Framework. Sentinel's way to poll REST APIs without custom code.</span></div>
+    <div><b>RestApiPoller</b><span>The CCF connector kind that calls an API on a schedule and sends the events to a DCR.</span></div>
+    <div><b>Connector definition</b><span>The connector page shown in the Sentinel portal: description, prerequisites, connect steps and sample queries.</span></div>
+    <div><b>DCR</b><span>Data Collection Rule. Declares the input stream, transforms it with KQL and routes it to a table.</span></div>
+    <div><b>DCE</b><span>Data Collection Endpoint. The ingestion endpoint used by standalone deployments.</span></div>
+    <div><b>Custom table</b><span>The Log Analytics table (name ends in <code>_CL</code>) that stores the connector's events.</span></div>
+    <div><b>TimeGenerated</b><span>The required timestamp column of every Log Analytics table. Set in the Schema designer.</span></div>
+    <div><b>transformKql</b><span>The KQL statement in the DCR that reshapes each incoming event before it is stored.</span></div>
+    <div><b>eventsJsonPaths</b><span>JSON paths that tell the poller where the array of events sits in the API response.</span></div>
+    <div><b>ARM template</b><span>Azure Resource Manager deployment file in JSON. CCF Studio writes these for you.</span></div>
+    <div><b>Parameters file</b><span>Values passed to an ARM template at deploy time. Secrets are Key Vault references, never values.</span></div>
+    <div><b>Content Hub</b><span>Sentinel's solution gallery. Solution packages deploy connectors from it.</span></div>
+    <div><b>KQL</b><span>Kusto Query Language, used for DCR transforms and sample queries.</span></div>
+    <div><b>Mock / Direct / Proxy</b><span>The three playground modes: simulated demo APIs, calls from your browser, and calls through the site's server.</span></div>
+  </div>
+</section>
+
+<!-- BACK COVER -->
+<div class="back">
+  <div class="lockup"><svg aria-hidden="true"><use href="#nx-mark"/></svg><span class="word">nox<span>cipher</span></span></div>
+  <div style="margin-top: 70mm;">
+    <div class="label eyebrow" style="margin-bottom:6mm">CCF Studio <b>//</b> Open the builder</div>
+    <h2>Design it once<span class="dot">.</span><br /><span class="dim">Deploy it anywhere</span><span class="dot">.</span></h2>
+    <p>Build, test and export Microsoft Sentinel CCF connectors from one workflow. Runs in the browser; nothing to install.</p>
+    <span class="url">ccf.noxcipher.site</span>
+  </div>
+  <div class="foot">
+    <p class="fine">All examples, screenshots and data in this guide are synthetic and use contoso.example names. Microsoft, Azure and Microsoft Sentinel are trademarks of the Microsoft group of companies. NoxCipher CCF Studio is released under the MIT license.</p>
+    <span class="label">Guide · December 2026</span>
+  </div>
+</div>
 </body>
 </html>

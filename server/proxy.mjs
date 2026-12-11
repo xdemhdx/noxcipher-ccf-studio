@@ -23,7 +23,7 @@ const TIMEOUT = Number(process.env.CCF_PROXY_TIMEOUT_MS ?? 30000);
 const MAX_BYTES = Number(process.env.CCF_PROXY_MAX_BYTES ?? 5 * 1024 * 1024);
 const MAX_REQ = 1024 * 1024;
 /** Optional: when set, callers must send it in X-CCF-Proxy-Token. */
-const TOKEN = process.env.CCF_PROXY_TOKEN ?? '';
+const TOKENS = (process.env.CCF_PROXY_TOKEN ?? '').split(',').map((t) => t.trim()).filter(Boolean);
 const HOP = new Set(['x-ccf-proxy-token', 'x-ccf-studio', 'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'host', 'content-length', 'cookie']);
 
 export function isBlockedAddress(ip) {
@@ -67,7 +67,7 @@ async function readBody(req) {
 
 async function handleProxy(req, res) {
   if (req.headers['x-ccf-studio'] !== '1') return send(res, 403, { error: 'Missing X-CCF-Studio header' });
-  if (TOKEN && req.headers['x-ccf-proxy-token'] !== TOKEN) return send(res, 401, { error: 'Invalid or missing proxy access token' });
+  if (TOKENS.length && !TOKENS.includes(String(req.headers['x-ccf-proxy-token'] ?? '').trim())) return send(res, 401, { error: 'Invalid or missing proxy access token' });
   if (!String(req.headers['content-type'] ?? '').includes('application/json')) return send(res, 415, { error: 'Expected application/json' });
   let input;
   try { input = JSON.parse(await readBody(req)); } catch (e) { return send(res, 400, { error: `Invalid request: ${e.message}` }); }
@@ -112,7 +112,7 @@ async function handleProxy(req, res) {
 const server = http.createServer(async (req, res) => {
   const path = (req.url ?? '').split('?')[0];
   try {
-    if (req.method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, configured: true, requiresToken: !!TOKEN, allowPrivate: ALLOW_PRIVATE });
+    if (req.method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, configured: true, requiresToken: TOKENS.length > 0, allowPrivate: ALLOW_PRIVATE });
     if (req.method === 'POST' && path === '/api/proxy') return await handleProxy(req, res);
     send(res, 404, { error: 'Not found' });
   } catch (e) {

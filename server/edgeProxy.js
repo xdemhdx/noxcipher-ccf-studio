@@ -1,5 +1,6 @@
 // Cloudflare Worker proxy logic for the playground, imported by worker/index.js.
-// Disabled unless the CCF_PROXY_TOKEN secret is set on the Worker.
+// Disabled unless the CCF_PROXY_TOKEN secret is set on the Worker. It may hold several
+// comma-separated tokens (one per person/device) so each can be revoked on its own.
 // Callers must send that value in X-CCF-Proxy-Token, so the public site is not an open relay.
 
 export const MAX_BYTES = 5 * 1024 * 1024;
@@ -21,6 +22,8 @@ export function isBlockedHost(host) {
   return false;
 }
 
+export const parseTokens = (value) => String(value ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+
 function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let diff = 0;
@@ -29,10 +32,14 @@ function safeEqual(a, b) {
 }
 
 export async function handleProxy(request, env) {
-  const token = env.CCF_PROXY_TOKEN;
-  if (!token) return json(503, { error: 'Proxy is not enabled on this deployment (CCF_PROXY_TOKEN is not set).' });
+  const tokens = parseTokens(env.CCF_PROXY_TOKEN);
+  if (!tokens.length) return json(503, { error: 'Proxy is not enabled on this deployment (CCF_PROXY_TOKEN is not set).' });
   if (request.headers.get('x-ccf-studio') !== '1') return json(403, { error: 'Missing X-CCF-Studio header' });
-  if (!safeEqual(request.headers.get('x-ccf-proxy-token') ?? '', token)) return json(401, { error: 'Invalid or missing proxy access token' });
+  const given = (request.headers.get('x-ccf-proxy-token') ?? '').trim();
+  // Check every token (no early exit) so timing does not reveal which one matched.
+  let match = false;
+  for (const t of tokens) match = safeEqual(given, t) || match;
+  if (!match) return json(401, { error: 'Invalid or missing proxy access token' });
   if (!(request.headers.get('content-type') ?? '').includes('application/json')) return json(415, { error: 'Expected application/json' });
   const raw = await request.text();
   if (raw.length > 1024 * 1024) return json(413, { error: 'Request too large' });

@@ -16,6 +16,13 @@ describe('Cloudflare edge proxy', () => {
     expect((await handleProxy(req({ url: 'https://api.contoso.example' }), env)).status).toBe(401);
     expect((await handleProxy(req({ url: 'https://api.contoso.example' }, { 'x-ccf-proxy-token': 'nope' }), env)).status).toBe(401);
   });
+  it('accepts any token from a comma-separated list', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('ok')));
+    const multi = { CCF_PROXY_TOKEN: 'aaa111, bbb222 ,ccc333' };
+    for (const t of ['aaa111', 'bbb222', 'ccc333']) expect((await handleProxy(req({ url: 'https://api.contoso.example' }, { 'x-ccf-proxy-token': t }), multi)).status, t).toBe(200);
+    expect((await handleProxy(req({ url: 'https://api.contoso.example' }, { 'x-ccf-proxy-token': 'aaa111,bbb222' }), multi)).status).toBe(401);
+    expect((await handleProxy(req({ url: 'https://api.contoso.example' }, { 'x-ccf-proxy-token': '' }), { CCF_PROXY_TOKEN: ' , ' })).status).toBe(503);
+  });
   it('blocks private hosts, URL credentials and other schemes', async () => {
     for (const url of ['http://169.254.169.254/', 'http://localhost/', 'http://10.0.0.1/', 'http://[::1]/', 'https://u:p@api.contoso.example/', 'ftp://api.contoso.example/'])
       expect((await handleProxy(req({ url }, ok), env)).status, url).toBe(400);
