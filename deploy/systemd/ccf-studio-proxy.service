@@ -1,0 +1,21 @@
+[Unit]
+Description=NoxCipher CCF Studio optional API test proxy (localhost only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=omar
+WorkingDirectory=/home/omar/ccf
+Environment=CCF_PROXY_HOST=127.0.0.1
+Environment=CCF_PROXY_PORT=8787
+ExecStart=/usr/bin/node /home/omar/ccf/server/proxy.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

@@ -299,7 +299,7 @@ export const NODE_TYPES: NodeTypeDef[] = [
     defaults: { tokenEndpoint: '', userNameParam: 'username', passwordParam: 'password', userNameKey: 'username', passwordKey: 'password', tokenEndpointHttpMethod: '', isCredentialsInHeaders: false, isJsonRequest: true, jwtTokenJsonPath: '$.access_token', jwtTokenInResponseHeader: false, headers: [] },
   },
   {
-    kind: 'auth.none', category: 'Authentication', label: 'No Authentication', short: 'None', icon: 'Unlock',
+    kind: 'auth.none', category: 'Authentication', label: 'No Authentication', short: 'None', icon: 'LockOpen',
     support: 'unsupported', supportNote: 'CCF requires an auth object. There is no documented anonymous auth type.',
     out: 'auth', accepts: [], singletonGroup: 'auth', docUrl: DOCS.connectionRules,
     docs: 'Not supported. properties.auth is required on a RestApiPoller connector and the documented types are Basic, APIKey, OAuth2 and JwtToken. Use this node only while prototyping in the playground; export is blocked while it is connected.',
@@ -384,7 +384,7 @@ export const NODE_TYPES: NodeTypeDef[] = [
 
   // ---------------- Pagination ----------------
   {
-    kind: 'paging.nextUrl', category: 'Pagination', label: 'Next-page URL', short: 'NextPageUrl', icon: 'Link2',
+    kind: 'paging.nextUrl', category: 'Pagination', label: 'Next-page URL', short: 'NextPageUrl', icon: 'LinkHorizontal',
     support: 'native', out: 'paging', accepts: ['request'], singletonGroup: 'paging', docUrl: DOCS.connectionRules,
     docs: 'pagingType "NextPageUrl". The response contains the full URL of the next page. Point nextPageTokenJsonPath at it (the docs example uses this key), optionally with hasNextFlagJsonPath.',
     fields: [
@@ -464,7 +464,7 @@ export const NODE_TYPES: NodeTypeDef[] = [
 
   // ---------------- Data Processing ----------------
   {
-    kind: 'data.response', category: 'Data Processing', label: 'JSON response extraction', short: 'Response', icon: 'FileJson',
+    kind: 'data.response', category: 'Data Processing', label: 'JSON response extraction', short: 'Response', icon: 'FileBraces',
     support: 'native', out: 'response', accepts: ['request', 'paging', 'respopt'], singletonGroup: 'response', docUrl: DOCS.connectionRules,
     docs: 'properties.response. format is required (json, csv or xml). Connect an Event array selection node to set eventsJsonPaths; otherwise "$" is used.',
     fields: [
@@ -516,7 +516,7 @@ export const NODE_TYPES: NodeTypeDef[] = [
     defaults: { sourceField: '', format: 'iso8601' },
   },
   {
-    kind: 'data.kql', category: 'Data Processing', label: 'KQL transformation', short: 'KQL', icon: 'Code2',
+    kind: 'data.kql', category: 'Data Processing', label: 'KQL transformation', short: 'KQL', icon: 'CodeXml',
     support: 'native', out: 'stream', accepts: ['response', 'xformopt'], singletonGroup: 'kql', docUrl: DOCS.dcrTransform,
     docs: 'DCR dataFlows[].transformKql. Auto mode builds the query from the table schema, field mapping and timestamp mapping. Custom mode uses your query; DCR transformations support a subset of KQL and must start from "source".',
     fields: [
@@ -575,7 +575,7 @@ export const NODE_TYPES: NodeTypeDef[] = [
     defaults: { isPreview: true, instructionsMarkdown: 'Provide the credentials below and select **Connect**.', customPermissions: [], sampleQueries: [] },
   },
   {
-    kind: 'az.definition', category: 'Azure Resources', label: 'CCF connector definition', short: 'Definition', icon: 'FileCode2',
+    kind: 'az.definition', category: 'Azure Resources', label: 'CCF connector definition', short: 'Definition', icon: 'FileCode',
     support: 'native', out: 'definition', accepts: ['ui'], singletonGroup: 'definition', docUrl: DOCS.uiDefinitions,
     docs: 'dataConnectorDefinitions, kind "Customizable". Holds connectorUiConfig (title, publisher, description, queries, permissions, instruction steps).',
     fields: [

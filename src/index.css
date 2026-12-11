@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@theme {
+  --color-bg: #08090a;
+  --color-surface: #0e1011;
+  --color-surface-2: #131617;
+  --color-panel: #0b0d0e;
+  --color-code: #060707;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-2: rgba(255, 255, 255, 0.14);
+  --color-text: #ededea;
+  --color-muted: #8b9094;
+  --color-faint: #5b6064;
+  --color-accent: #3dffa2;
+  --color-accent-hover: #6bffbb;
+  --color-accent-dim: rgba(61, 255, 162, 0.1);
+  --color-on-accent: #04140b;
+  --color-warn: #ffb547;
+  --color-danger: #ff6b6b;
+  --color-danger-text: #ff7a7a;
+  --color-info: #7fb8ff;
+  --font-sans: "Geist", system-ui, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 13px/1.5 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+::selection { background: var(--color-accent); color: var(--color-on-accent); }
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.14) transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .4; }
+
+.label { font: 500 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-faint); }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; font: 500 12.5px var(--font-sans);
+  border: 1px solid var(--color-line-2); background: transparent; color: var(--color-text); transition: background .15s, border-color .15s; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.24); }
+.btn-solid { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); font-weight: 600; }
+.btn-solid:hover:not(:disabled) { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+.btn-ghost { border-color: transparent; color: var(--color-muted); }
+.btn-ghost:hover:not(:disabled) { color: var(--color-text); }
+.btn-icon { width: 30px; padding: 0; justify-content: center; }
+.btn-sm { height: 24px; padding: 0 8px; font-size: 12px; border-radius: 6px; }
+
+.input { width: 100%; height: 30px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--color-line-2); background: var(--color-panel);
+  color: var(--color-text); font: 400 12.5px var(--font-sans); outline: none; }
+.input:focus { border-color: rgba(61,255,162,.5); }
+.input.mono { font-family: var(--font-mono); font-size: 12px; }
+textarea.input { height: auto; padding: 7px 9px; line-height: 1.5; resize: vertical; }
+select.input { padding-right: 4px; }
+.input.invalid { border-color: rgba(255,107,107,.6); }
+
+.tag { font: 500 10.5px var(--font-mono); padding: 2px 6px; border-radius: 5px; background: var(--color-surface-2); border: 1px solid var(--color-line); color: var(--color-muted); white-space: nowrap; }
+.tag.on { color: var(--color-accent); background: var(--color-accent-dim); border-color: rgba(61,255,162,.22); }
+.tag.warn { color: var(--color-warn); background: rgba(255,181,71,.08); border-color: rgba(255,181,71,.22); }
+.tag.danger { color: var(--color-danger-text); background: rgba(255,107,107,.08); border-color: rgba(255,107,107,.22); }
+.tag.info { color: var(--color-info); background: rgba(127,184,255,.08); border-color: rgba(127,184,255,.22); }
+
+.tab { white-space: nowrap; background: none; border: 1px solid transparent; border-radius: 7px; padding: 4px 10px; color: var(--color-muted); font: 500 12.5px var(--font-sans); }
+.tab:hover { color: var(--color-text); }
+.tab[aria-selected="true"] { color: var(--color-text); background: var(--color-surface-2); border-color: var(--color-line-2); }
+
+.dotgrid { background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 28px 28px; }
+
+/* React Flow theme */
+.react-flow { --xy-background-color: transparent; }
+.react-flow__attribution { background: transparent !important; }
+.react-flow__attribution a { color: var(--color-faint) !important; }
+.react-flow__edge-path { stroke: rgba(255,255,255,.28); stroke-width: 1.5; }
+.react-flow__edge.selected .react-flow__edge-path, .react-flow__edge:hover .react-flow__edge-path { stroke: var(--color-accent); }
+.react-flow__connection-path { stroke: var(--color-accent); stroke-width: 1.5; }
+.react-flow__handle { width: 10px; height: 10px; background: var(--color-surface); border: 1.5px solid rgba(255,255,255,.4); }
+.react-flow__handle:hover, .react-flow__handle.connectingto.valid { border-color: var(--color-accent); background: var(--color-accent); }
+.react-flow__handle.connectingto:not(.valid) { border-color: var(--color-danger); }
+.react-flow__controls { box-shadow: none; border: 1px solid var(--color-line-2); border-radius: 8px; overflow: hidden; }
+.react-flow__controls-button { background: var(--color-surface); border-bottom: 1px solid var(--color-line); fill: var(--color-muted); color: var(--color-muted); }
+.react-flow__controls-button:hover { background: var(--color-surface-2); }
+.react-flow__minimap { background: var(--color-panel); border: 1px solid var(--color-line-2); border-radius: 8px; overflow: hidden; }
+.react-flow__node { font-family: var(--font-sans); }
+.react-flow__node.selected > div { border-color: rgba(61,255,162,.55) !important; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -32,14 +32,14 @@ export function columnOf(kind: NodeKind): number {
 const MAIN: NodeKind[] = ['api.endpoint', 'data.response', 'data.kql', 'az.dcr', 'az.table'];
 
 export function layout(nodes: GraphNode[]): GraphNode[] {
-  const colX = (c: number) => 40 + c * 300;
+  const colX = (c: number) => 40 + c * 268;
   const rows = new Map<number, number>();
   const sorted = [...nodes].sort((a, b) => rank(a.data.kind) - rank(b.data.kind));
   return sorted.map((n) => {
     const c = columnOf(n.data.kind);
     const r = rows.get(c) ?? 0;
     rows.set(c, r + 1);
-    return { ...n, position: { x: colX(c), y: 60 + r * 150 + (MAIN.includes(n.data.kind) || n.data.kind.startsWith('auth.') || n.data.kind.startsWith('paging.') ? 0 : 20) } };
+    return { ...n, position: { x: colX(c), y: 40 + r * 136 + (MAIN.includes(n.data.kind) || n.data.kind.startsWith('auth.') || n.data.kind.startsWith('paging.') ? 0 : 20) } };
   });
 }
 

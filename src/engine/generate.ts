@@ -759,7 +759,7 @@ export function generate(project: Project): GenerationResult {
   const standalone = buildStandaloneTemplate(r, s);
   const solution = buildSolutionTemplate(r, s);
   const ids = solutionIds(r);
-  const solDir = `Solutions/${ids.solutionName}`;
+  const solDir = `Solutions/${ids.solutionName.replace(/[^A-Za-z0-9 _-]/g, '').replace(/\s+/g, ' ').trim() || base}`;
   const ccpDir = `${solDir}/Data Connectors/${base}_ccp`;
 
   const projectJson = J(exportProject(project));

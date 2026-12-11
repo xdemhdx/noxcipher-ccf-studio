@@ -1,0 +1,16 @@
+[Unit]
+Description=NoxCipher CCF Studio (vite preview, all interfaces)
+After=network-online.target ccf-studio-proxy.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=omar
+WorkingDirectory=/home/omar/ccf
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /home/omar/ccf/node_modules/vite/bin/vite.js preview --host 0.0.0.0 --port 4173 --strictPort
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -93,7 +93,8 @@ export function validate(project: Project, gen: GenerationResult): Issue[] {
   if (!r.instance) add('info', 'missing.instance', `No connector instance node: defaults are used (name ${r.names.instance}).`);
   if (!r.ui) add('info', 'missing.ui', 'No connector UI node: default instructions, permissions and sample queries are generated.');
   if (!r.events) add('warning', 'response.events', 'No Event array selection node: eventsJsonPaths defaults to "$" (the whole response is one event, or each array element if the response is an array).');
-  if (!r.timewindow) add('warning', 'request.timewindow', 'No time window configuration: every poll requests the same data unless the API filters by itself, which causes duplicates.');
+  const usesWindowVars = [str(r.body?.data.config.queryParametersTemplate), ...r.query.flatMap((q) => (Array.isArray(q.data.config.queryParameters) ? q.data.config.queryParameters : []).map((x) => str((x as { value?: unknown }).value)))].some((v) => /\{_QueryWindow(Start|End)Time\}/.test(v));
+  if (!r.timewindow && !usesWindowVars) add('warning', 'request.timewindow', 'No time window configuration: every poll requests the same data unless the API filters by itself, which causes duplicates.');
   if (!r.timestamp && !gen.schema.timestamp && !gen.schema.custom) add('warning', 'schema.timestamp', 'TimeGenerated is not mapped to an event field; ingestion time (now()) is used.');
 
   for (const d of r.duplicates) for (const n of d.nodes.slice(1)) add('error', 'duplicate', `Only one ${d.group} component can be active; "${nodeDef(n.data.kind).label}" is a duplicate and is ignored.`, n.id);
