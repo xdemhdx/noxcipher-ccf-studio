@@ -23,6 +23,10 @@ Target domain: `ccf.noxcipher.site` · License: MIT
 - Playground credentials live in component memory only; they are never written to the store, autosave, exports or templates.
 - Autosave and project export run a credential scrubber; the validator raises an error for anything that looks like a credential in headers, query parameters, URLs or preserved properties.
 
+## Documentation
+
+[docs/CCF-Studio-Guide.pdf](docs/CCF-Studio-Guide.pdf) is the full user and deployment guide (source: `docs/guide.html`).
+
 ## Requirements
 
 - Node.js 22+ and npm

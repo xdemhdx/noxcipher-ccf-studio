@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CCF Studio | NoxCipher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm; }
+  @page :first { margin: 0; }
+  :root { --text: #08090a; --body: #33383b; --muted: #5b6064; --faint: #8b9094; --accent: #0fa968; --line: #e2e2de; --tint: #f4f4f1; --code: #f6f6f3;
+    --sans: 'Geist', 'Inter', 'Segoe UI', Arial, sans-serif; --mono: 'Geist Mono', 'Cascadia Mono', Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--body); font: 400 10.5pt/1.6 var(--sans); }
+  h1, h2, h3 { color: var(--text); font-weight: 600; }
+  h2 { font-size: 21pt; letter-spacing: -.03em; line-height: 1.05; margin: 0 0 4mm; break-after: avoid; }
+  h2 .dot, .cover h1 .dot { color: var(--accent); }
+  h3 { font-size: 12pt; letter-spacing: -.01em; margin: 4.5mm 0 1.8mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  strong { color: var(--text); font-weight: 600; }
+  a { color: var(--accent); text-decoration: none; }
+  .label { font: 500 8pt var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .label b { color: var(--accent); font-weight: 500; }
+  section { break-before: page; }
+  section.cont { break-before: auto; margin-top: 9mm; }
+  .eyebrow { margin-bottom: 2.5mm; }
+  code, .mono { font: 400 9pt var(--mono); color: var(--text); background: var(--tint); padding: .3mm 1.2mm; border-radius: 1mm; }
+  pre { font: 400 8.4pt/1.5 var(--mono); color: #26292b; background: var(--code); border: 1px solid var(--line); border-radius: 2.5mm; padding: 3.5mm 4mm; margin: 0 0 4mm; white-space: pre-wrap; break-inside: avoid; }
+  pre .c { color: var(--faint); }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 5mm; font-size: 9.4pt; break-inside: auto; }
+  th { text-align: left; font: 500 7.8pt var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 2mm 2.5mm; border-bottom: 1px solid #c9c9c4; }
+  td { padding: 1.6mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  td:first-child { color: var(--text); font-weight: 500; }
+  ol, ul { margin: 0 0 4mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1.4mm; }
+  li::marker { color: var(--muted); }
+  figure { margin: 1mm 0 4mm; break-inside: avoid; }
+  figure img { width: 100%; height: 74mm; object-fit: cover; object-position: top left; display: block; border: 1px solid var(--line); border-radius: 2.5mm; }
+  figcaption { margin-top: 2mm; font: 400 8pt var(--mono); color: var(--muted); }
+  .note { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 2mm; padding: 3mm 4mm; margin: 0 0 4mm; background: #fbfbf9; break-inside: avoid; }
+  .note.warn { border-left-color: #c98a14; }
+  .note p:last-child { margin: 0; }
+  .pill { display: inline-block; font: 500 7.6pt var(--mono); padding: .4mm 1.8mm; border-radius: 1.2mm; white-space: nowrap; }
+  .native { color: #0b7a4b; background: rgba(15,169,104,.1); }
+  .azure { color: #2c64b0; background: rgba(44,100,176,.1); }
+  .concept { color: #9a6508; background: rgba(201,138,20,.12); }
+  .unsup { color: #b3261e; background: rgba(179,38,30,.09); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+  .card { border: 1px solid var(--line); border-radius: 2.5mm; padding: 2.6mm 3.5mm; break-inside: avoid; }
+  .card h4 { margin: 0 0 1.2mm; color: var(--text); font-size: 10.5pt; font-weight: 600; }
+  .card p { margin: 0; font-size: 9.4pt; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 3mm; }
+  .steps > li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: .3mm; font: 500 8.5pt var(--mono); color: var(--accent); }
+
+  /* Cover */
+  .cover { height: 297mm; padding: 22mm 20mm; background: #08090a; color: #ededea; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .cover::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 7mm 7mm;
+    -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 75%); }
+  .cover > * { position: relative; }
+  .lockup { display: flex; align-items: center; gap: 3.3mm; }
+  .lockup svg { width: 10mm; height: 10mm; color: #ededea; }
+  .word { font: 600 15pt var(--sans); letter-spacing: -.01em; }
+  .word span { color: #8b9094; font-weight: 500; }
+  .cover .label { color: #8b9094; }
+  .cover h1 { font-size: 46pt; letter-spacing: -.045em; line-height: .95; margin: 0 0 7mm; color: #ededea; }
+  .cover h1 .dim { color: #8b9094; }
+  .cover h1 .dot { color: #3dffa2; }
+  .cover .lede { max-width: 125mm; color: #8b9094; font-size: 12.5pt; line-height: 1.55; }
+  .cover .lede strong { color: #ededea; font-weight: 500; }
+  .cover .meta { margin-top: auto; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 14mm; border-top: 1px solid rgba(255,255,255,.1); padding-top: 6mm; }
+  .cover .meta div { font: 400 9pt var(--mono); color: #ededea; margin-top: 1.5mm; }
+
+  .toc { list-style: none; padding: 0; margin: 2mm 0 0; }
+  .toc li { display: flex; gap: 5mm; padding: 2.6mm 0; border-bottom: 1px solid var(--line); margin: 0; font-size: 11pt; color: var(--text); }
+  .toc .n { font: 500 9pt var(--mono); color: var(--faint); width: 8mm; padding-top: .7mm; }
+  .toc .d { color: var(--muted); font-size: 9.5pt; margin-left: auto; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="nx-n" d="M10 8H16L32 30V8H38V40H32L16 18V40H10Z"/>
+    <clipPath id="nx-top"><rect x="0" y="0" width="48" height="18"/></clipPath>
+    <clipPath id="nx-mid"><rect x="0" y="20" width="48" height="8"/></clipPath>
+    <clipPath id="nx-bot"><rect x="0" y="30" width="48" height="18"/></clipPath>
+    <symbol id="nx-mark" viewBox="0 0 48 48">
+      <g clip-path="url(#nx-top)"><use href="#nx-n" fill="currentColor"/></g>
+      <g clip-path="url(#nx-mid)"><use href="#nx-n" style="fill:#3dffa2" transform="translate(4 0)"/></g>
+      <g clip-path="url(#nx-bot)"><use href="#nx-n" fill="currentColor"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="lockup"><svg aria-hidden="true"><use href="#nx-mark"/></svg><span class="word">nox<span>cipher</span></span></div>
+  <div style="margin-top: 62mm;">
+    <div class="label eyebrow" style="margin-bottom:6mm">CCF Studio <b>//</b> User and deployment guide</div>
+    <h1>Build connectors<span class="dot">.</span><br /><span class="dim">Without hand-writing ARM</span><span class="dot">.</span></h1>
+    <p class="lede">A visual builder for Microsoft Sentinel <strong>Codeless Connector Framework</strong> REST API connectors. Design the polling workflow, test the API, shape the table, validate, and export deployment-ready templates.</p>
+  </div>
+  <div class="meta">
+    <div><span class="label">Site</span><div>ccf.noxcipher.site</div></div>
+    <div><span class="label">Connector kind</span><div>RestApiPoller</div></div>
+    <div><span class="label">License</span><div>MIT</div></div>
+  </div>
+</div>
+
+<!-- CONTENTS -->
+<section>
+  <div class="label eyebrow">Contents</div>
+  <h2>What is in this guide<span class="dot">.</span></h2>
+  <ol class="toc">
+    <li><span class="n">01</span>Overview<span class="d">What CCF Studio does and does not do</span></li>
+    <li><span class="n">02</span>Quick start<span class="d">From an example to a ZIP in ten minutes</span></li>
+    <li><span class="n">03</span>The workspace<span class="d">Toolbar, palette, canvas, inspector, bottom panel</span></li>
+    <li><span class="n">04</span>Components<span class="d">Every node and its CCF support level</span></li>
+    <li><span class="n">05</span>API playground<span class="d">Mock, Direct and Proxy modes</span></li>
+    <li><span class="n">06</span>Schema designer<span class="d">Columns, TimeGenerated and KQL</span></li>
+    <li><span class="n">07</span>Validation<span class="d">What gets checked before export</span></li>
+    <li><span class="n">08</span>Export and deploy<span class="d">ZIP contents, standalone and Content Hub</span></li>
+    <li><span class="n">09</span>Import<span class="d">Bring existing connectors back as a workflow</span></li>
+    <li><span class="n">10</span>Secrets and security<span class="d">How credentials are kept out of templates</span></li>
+    <li><span class="n">11</span>Hosting and operations<span class="d">Cloudflare Worker, proxy token, self-hosting</span></li>
+    <li><span class="n">12</span>Troubleshooting<span class="d">Common errors and what they mean</span></li>
+  </ol>
+</section>
+
+<!-- 01 OVERVIEW -->
+<section>
+  <div class="label eyebrow"><b>01</b> Overview</div>
+  <h2>One workflow, every artifact<span class="dot">.</span></h2>
+  <p>Microsoft Sentinel's Codeless Connector Framework (CCF) ingests data from REST APIs without custom code. A working connector still needs five Azure resources that must agree with each other: a custom table, a Data Collection Rule (DCR), a connector definition (the portal page), the connector itself (the polling configuration) and, for standalone deployments, a Data Collection Endpoint (DCE). CCF Studio builds all of them from one visual workflow.</p>
+  <figure><img src="img/01-canvas.png" /><figcaption>The workflow canvas with the API-key example loaded (synthetic contoso.example data).</figcaption></figure>
+  <div class="grid2">
+    <div class="card"><h4>Design</h4><p>Drag components onto the canvas. Typed connections stop invalid links, and missing pieces are flagged with one-click fixes.</p></div>
+    <div class="card"><h4>Test</h4><p>Call the API from the playground, step through pages, decode JWTs and generate a table schema from real responses.</p></div>
+    <div class="card"><h4>Validate</h4><p>Errors, warnings and notes for auth, pagination, JSONPath, schema, KQL, ARM structure and credential exposure.</p></div>
+    <div class="card"><h4>Export</h4><p>Standalone ARM template, Content Hub package and the individual CCF JSON files, as one ZIP.</p></div>
+  </div>
+  <h3>Scope</h3>
+  <p>CCF Studio only generates properties documented for the <code>RestApiPoller</code> connector kind. Anything a generic REST client can do but CCF cannot (for example anonymous APIs, or a separate refresh-token grant) is labelled on the component instead of being exported as an invented property.</p>
+  <div class="note warn"><p><strong>Test before production.</strong> Generated templates pass the built-in checks, but they have not been deployed by the tool itself. Run them through arm-ttk and deploy to a non-production workspace first.</p></div>
+</section>
+
+<!-- 02 QUICK START -->
+<section>
+  <div class="label eyebrow"><b>02</b> Quick start</div>
+  <h2>From example to ZIP<span class="dot">.</span></h2>
+  <ol class="steps">
+    <li><strong>Open an example.</strong> Toolbar → <strong>Examples</strong>. Six templates cover API key, Basic, OAuth 2.0 client credentials, OAuth 2.0 authorization code, a paginated API and a custom JSON audit log.</li>
+    <li><strong>Rename the project.</strong> Click an empty area of the canvas. The inspector shows project settings: name, display name, version and publisher. Names drive every resource name (table <code>&lt;Name&gt;_CL</code>, DCR, stream, definition).</li>
+    <li><strong>Point it at your API.</strong> Select the <strong>REST API endpoint</strong> node and set the URL. Adjust headers, query parameters, time window and polling interval on their nodes.</li>
+    <li><strong>Choose authentication.</strong> Replace the auth node if needed. Auth fields take <em>parameter names</em>, never the secret itself.</li>
+    <li><strong>Test the API.</strong> Open <strong>Playground</strong>, click <strong>Load from workflow</strong>, then <strong>Send request</strong>. Check that the Events tab finds your event array.</li>
+    <li><strong>Generate the schema.</strong> In the playground click <strong>Generate table schema</strong>, review the columns in the schema designer and click <strong>Apply</strong>.</li>
+    <li><strong>Validate.</strong> Toolbar → <strong>Validate</strong>. Fix every error; read the warnings.</li>
+    <li><strong>Export.</strong> Toolbar → <strong>Export ZIP</strong>. Deploy <code>deploy/azuredeploy.json</code> or package the Content Hub solution.</li>
+  </ol>
+  <div class="note"><p><strong>Your work is saved automatically</strong> in the browser (IndexedDB), without any secret values. Use <strong>Save</strong> to download a <code>.ccfstudio.json</code> project file you can import elsewhere.</p></div>
+  <h3>Keyboard shortcuts</h3>
+  <table>
+    <tr><th>Keys</th><th>Action</th></tr>
+    <tr><td><code>Ctrl</code> + <code>Z</code></td><td>Undo</td></tr>
+    <tr><td><code>Ctrl</code> + <code>Shift</code> + <code>Z</code> or <code>Ctrl</code> + <code>Y</code></td><td>Redo</td></tr>
+    <tr><td><code>Delete</code> / <code>Backspace</code></td><td>Remove the selected node or connection</td></tr>
+    <tr><td>Double-click a palette item</td><td>Add it to the canvas and connect it automatically</td></tr>
+  </table>
+</section>
+
+<!-- 03 WORKSPACE -->
+<section>
+  <div class="label eyebrow"><b>03</b> The workspace</div>
+  <h2>Five areas<span class="dot">.</span></h2>
+  <table>
+    <tr><th style="width:30%">Area</th><th>Purpose</th></tr>
+    <tr><td>Toolbar (top)</td><td>Project name and save state; Workflow / Playground / Schema views; undo, redo, tidy layout; New, Examples, Import, Save, Validate, Export ZIP.</td></tr>
+    <tr><td>Palette (left)</td><td>All components grouped by category, with a search box and support tags. Drag onto the canvas or double-click to add.</td></tr>
+    <tr><td>Canvas (centre)</td><td>The workflow graph. Each node shows a status dot, a summary of its settings and duplicate/delete buttons. A banner lists missing dependencies with <strong>Add</strong> buttons.</td></tr>
+    <tr><td>Inspector (right)</td><td>Settings for the selected node, a preview of the JSON it produces, documentation links and any preserved imported properties. With nothing selected: project settings, derived resource names and deployment parameters.</td></tr>
+    <tr><td>Bottom panel</td><td><strong>Validation</strong> (filter by severity, click to jump to the node), <strong>Generated code</strong> (every output file, live), <strong>Diagnostics</strong> (resolved graph and counts). Drag its edge to resize.</td></tr>
+  </table>
+  <figure><img src="img/02-inspector.png" /><figcaption>Inspector with a node selected: fields, JSON preview and documentation link.</figcaption></figure>
+  <h3>How connections work</h3>
+  <p>Ports are typed. An auth node connects to the endpoint, paging and response nodes connect to the endpoint, the endpoint feeds the DCR stream, the DCR feeds the table, and the definition and instance close the loop. The canvas refuses incompatible links. Nodes that are not connected to the workflow are reported as unconnected and are not exported.</p>
+</section>
+
+<!-- 04 COMPONENTS -->
+<section>
+  <div class="label eyebrow"><b>04</b> Components</div>
+  <h2>What each node maps to<span class="dot">.</span></h2>
+  <p>Every component carries a support tag: <span class="pill native">Native CCF</span> maps directly to a documented property, <span class="pill azure">Azure resource</span> creates a separate resource, <span class="pill concept">Conceptual</span> is exported as the nearest native setting, and <span class="pill unsup">Not supported</span> is shown for completeness but blocks export.</p>
+  <h3>Authentication</h3>
+  <table>
+    <tr><th>Component</th><th>Support</th><th>Exports as</th></tr>
+    <tr><td>Basic Authentication</td><td><span class="pill native">Native</span></td><td><code>type: Basic</code>, UserName / Password parameters</td></tr>
+    <tr><td>API Key</td><td><span class="pill native">Native</span></td><td><code>type: APIKey</code>; header name, prefix, optional POST-body placement</td></tr>
+    <tr><td>OAuth 2.0 Client Credentials</td><td><span class="pill native">Native</span></td><td><code>type: OAuth2</code>, <code>GrantType: client_credentials</code></td></tr>
+    <tr><td>OAuth 2.0 Authorization Code</td><td><span class="pill native">Native</span></td><td><code>GrantType: authorization_code</code> with the fixed Sentinel redirect URI</td></tr>
+    <tr><td>OAuth 2.0 Refresh Token</td><td><span class="pill concept">Conceptual</span></td><td>Authorization code; CCF refreshes tokens itself</td></tr>
+    <tr><td>JWT Token</td><td><span class="pill native">Native</span></td><td><code>type: JwtToken</code></td></tr>
+    <tr><td>No Authentication</td><td><span class="pill unsup">Not supported</span></td><td>Validation error: CCF requires an auth object</td></tr>
+  </table>
+  <h3>API configuration</h3>
+  <table>
+    <tr><th>Component</th><th>Exports as</th></tr>
+    <tr><td>REST API endpoint, HTTP method</td><td><code>request.apiEndpoint</code>, <code>httpMethod</code> (GET or POST)</td></tr>
+    <tr><td>Request headers, query parameters, body</td><td><code>headers</code>, <code>queryParameters</code>, <code>queryParametersTemplate</code></td></tr>
+    <tr><td>Dynamic parameters</td><td>Textboxes on the connector page, referenced as <code>{{name}}</code></td></tr>
+    <tr><td>Polling interval, time window</td><td><code>queryWindowInMin</code>, start/end time attribute names, time format, rate limit, retries, timeout</td></tr>
+  </table>
+  <h3>Pagination</h3>
+  <table>
+    <tr><th>Component</th><th>CCF pagingType</th></tr>
+    <tr><td>Next-page URL</td><td><code>NextPageUrl</code></td></tr>
+    <tr><td>Continuation token / Cursor</td><td><code>NextPageToken</code> or <code>PersistentToken</code></td></tr>
+    <tr><td>Offset-based</td><td><code>Offset</code></td></tr>
+    <tr><td>Page-number</td><td><code>CountBasedPaging</code></td></tr>
+    <tr><td>Link header</td><td><code>LinkHeader</code> or <code>PersistentLinkHeader</code></td></tr>
+  </table>
+  <h3>Data processing and Azure resources</h3>
+  <table>
+    <tr><th>Component</th><th>Support</th><th>Exports as</th></tr>
+    <tr><td>JSON response / path / event array</td><td><span class="pill native">Native</span></td><td><code>response.eventsJsonPaths</code>, <code>format</code></td></tr>
+    <tr><td>Field mapping, timestamp mapping, KQL</td><td><span class="pill native">Native</span></td><td>DCR <code>transformKql</code></td></tr>
+    <tr><td>Data Collection Endpoint</td><td><span class="pill azure">Azure</span></td><td>Standalone template only; Content Hub uses the workspace DCE</td></tr>
+    <tr><td>Data Collection Rule, custom table</td><td><span class="pill azure">Azure</span></td><td><code>dataCollectionRules</code>, <code>workspaces/tables</code></td></tr>
+    <tr><td>Connector UI, definition, instance</td><td><span class="pill native">Native</span></td><td><code>dataConnectorDefinitions</code>, <code>dataConnectors</code> (RestApiPoller)</td></tr>
+  </table>
+</section>
+
+<!-- 05 PLAYGROUND -->
+<section>
+  <div class="label eyebrow"><b>05</b> API playground</div>
+  <h2>Test the API first<span class="dot">.</span></h2>
+  <p>The playground sends the request your workflow describes and shows the status, headers and body. Tabs show the events found by your JSONPath, a pagination run, and a JWT decoder. <strong>Generate table schema</strong> passes the events to the schema designer.</p>
+  <figure><img src="img/05-playground.png" /><figcaption>Playground in Mock mode with the synthetic audit API.</figcaption></figure>
+  <h3>Execution modes</h3>
+  <table>
+    <tr><th style="width:18%">Mode</th><th>How it works</th><th style="width:30%">Use it for</th></tr>
+    <tr><td>Mock</td><td>A synthetic API inside the page. Only answers for <code>*.contoso.example</code> hosts (routes <code>/v1/audit</code>, <code>/api/v2/events</code>, <code>/alerts</code>, <code>/logs</code>, <code>/oauth2/token</code>). Nothing leaves the browser.</td><td>Learning, demos, the bundled examples.</td></tr>
+    <tr><td>Direct</td><td>Your browser calls the API. Works only if the API allows cross-origin (CORS) requests from this site.</td><td>Public APIs that send <code>Access-Control-Allow-Origin</code>.</td></tr>
+    <tr><td>Proxy</td><td>The site's own server makes the call and returns the result. Requires the proxy access token on the public site.</td><td>APIs that block browser calls, or need auth headers.</td></tr>
+  </table>
+  <h3>Using Proxy mode</h3>
+  <ol class="steps">
+    <li>Select <strong>Proxy</strong>. A <em>Proxy access token</em> box appears.</li>
+    <li>Paste the value of <code>CCF_PROXY_TOKEN</code> (see section 11). It is kept in memory for this tab only.</li>
+    <li>Enter the URL and any test credentials, then <strong>Send request</strong>.</li>
+  </ol>
+  <h3>Temporary credentials</h3>
+  <p>The credentials box follows the workflow's auth node and is optional. Values stay in memory only; they are never saved or exported.</p>
+</section>
+
+<!-- 06 SCHEMA -->
+<section>
+  <div class="label eyebrow"><b>06</b> Schema designer</div>
+  <h2>Shape the table<span class="dot">.</span></h2>
+  <p>The schema designer turns sample events into a Log Analytics table and the matching DCR transformation.</p>
+  <figure><img src="img/07-schema.png" /><figcaption>Inferred columns, TimeGenerated mapping and the generated KQL.</figcaption></figure>
+  <ol class="steps">
+    <li><strong>Provide samples.</strong> Paste JSON, or arrive from the playground with real events.</li>
+    <li><strong>Review columns.</strong> Each row maps a source path to a column name and type (string, int, long, real, bool, datetime, dynamic, guid). Untick rows to drop them. Nested objects can stay <code>dynamic</code> or be flattened.</li>
+    <li><strong>Pick TimeGenerated.</strong> Choose the source timestamp field. Without one, ingestion time is used.</li>
+    <li><strong>Choose KQL.</strong> <em>Auto</em> builds <code>source | extend TimeGenerated = … | project …</code> with type conversions. <em>Custom</em> lets you write your own transformation.</li>
+    <li><strong>Apply.</strong> The table, DCR stream and KQL nodes are updated together.</li>
+  </ol>
+  <div class="note"><p>Column names must be unique (case-insensitive), must not use reserved names, and TimeGenerated must be <code>datetime</code>. A table can have up to 500 columns. The validator checks all of this.</p></div>
+</section>
+
+<!-- 07 VALIDATION -->
+<section>
+  <div class="label eyebrow"><b>07</b> Validation</div>
+  <h2>Checked before export<span class="dot">.</span></h2>
+  <p>Validation runs continuously. The badge in the toolbar shows <code>errors / warnings</code>; click an issue to select the node it belongs to. Export asks for confirmation if errors remain.</p>
+  <table>
+    <tr><th style="width:28%">Area</th><th>Examples of checks</th></tr>
+    <tr><td>Workflow</td><td>Missing dependencies, duplicate singletons, unconnected nodes, incompatible or dangling connections.</td></tr>
+    <tr><td>Fields</td><td>Required values, number ranges, parameter names, JSONPath syntax.</td></tr>
+    <tr><td>Authentication</td><td>Redirect URI for authorization code, HTTPS endpoints, API key in POST body needs POST, duplicate parameters.</td></tr>
+    <tr><td>Request</td><td>URL format, undeclared <code>{{placeholders}}</code>, body with GET, invalid JSON body, time format and window settings.</td></tr>
+    <tr><td>Pagination</td><td>Body placement needs POST, page size without parameter name, CountBasedPaging requirements.</td></tr>
+    <tr><td>Table and DCR</td><td>Column names and types, reserved names, TimeGenerated type, stream name, stream/table mismatch.</td></tr>
+    <tr><td>KQL</td><td>Must start with <code>source</code>, unsupported operators, balanced brackets, projected columns exist in the table.</td></tr>
+    <tr><td>Templates</td><td>ARM structure (JSON Schema), duplicate resources, parameter references, undocumented connector properties.</td></tr>
+    <tr><td>Secrets</td><td>Anything that looks like a credential in headers, query parameters, URLs or preserved properties is an error.</td></tr>
+  </table>
+  <figure><img src="img/03-code.png" /><figcaption>Generated code tab: every output file, updated live as the workflow changes.</figcaption></figure>
+</section>
+
+<!-- 08 EXPORT -->
+<section>
+  <div class="label eyebrow"><b>08</b> Export and deploy</div>
+  <h2>What the ZIP contains<span class="dot">.</span></h2>
+<pre>&lt;Name&gt;/
+  deploy/azuredeploy.json                     <span class="c">standalone ARM template</span>
+  deploy/azuredeploy.parameters.json          <span class="c">parameters (Key Vault placeholders for secrets)</span>
+  Solutions/&lt;Display name&gt;/
+    Package/mainTemplate.json                 <span class="c">Content Hub package</span>
+    Package/createUiDefinition.json
+    Data Connectors/&lt;Name&gt;_ccp/
+      &lt;Name&gt;_DataConnectorDefinition.json
+      &lt;Name&gt;_PollingConfig.json
+      &lt;Name&gt;_DCR.json
+      &lt;Name&gt;_Table.json
+      &lt;Name&gt;_transform.kql
+    Data/Solution_&lt;Name&gt;.json
+    SolutionMetadata.json
+  &lt;Name&gt;.ccfstudio.json                       <span class="c">project file (re-import)</span>
+  README.md</pre>
+  <h3>Option A: standalone deployment</h3>
+  <p>Creates the DCE, table, DCR, connector definition and connector in one resource group deployment. Secrets are <code>securestring</code> parameters without defaults.</p>
+<pre>az deployment group create -g &lt;resource-group&gt; \
+  --template-file deploy/azuredeploy.json \
+  --parameters @deploy/azuredeploy.parameters.json \
+  --parameters workspaceName=&lt;workspace&gt;</pre>
+  <h3>Option B: Content Hub solution</h3>
+  <p><code>mainTemplate.json</code> follows the packaging pattern from the CCF documentation (contentTemplates and a contentPackage). After installing it, open <strong>Microsoft Sentinel → Data connectors</strong>, find the connector, fill in the connector page and select <strong>Connect</strong>. The <code>Data Connectors/&lt;Name&gt;_ccp</code> files match the Azure-Sentinel repository layout used by the packaging tool.</p>
+  <h3>Resource API versions</h3>
+  <table>
+    <tr><th>Resource</th><th>API version</th></tr>
+    <tr><td>dataConnectors (RestApiPoller)</td><td><code>2022-12-01-preview</code></td></tr>
+    <tr><td>dataConnectorDefinitions</td><td><code>2022-09-01-preview</code></td></tr>
+    <tr><td>dataCollectionRules / Endpoints</td><td><code>2022-06-01</code> (<code>2021-09-01-preview</code> inside Content Hub)</td></tr>
+    <tr><td>workspaces/tables</td><td><code>2022-10-01</code></td></tr>
+    <tr><td>contentTemplates / contentPackages</td><td><code>2023-04-01-preview</code></td></tr>
+  </table>
+</section>
+
+<!-- 09 IMPORT -->
+<section>
+  <div class="label eyebrow"><b>09</b> Import</div>
+  <h2>Round-trip existing connectors<span class="dot">.</span></h2>
+  <p>Toolbar → <strong>Import</strong> accepts files or pasted JSON. Supported inputs:</p>
+  <ul>
+    <li>CCF Studio project files (<code>.ccfstudio.json</code>)</li>
+    <li>Standalone ARM templates and Content Hub <code>mainTemplate.json</code> (nested content templates are unpacked)</li>
+    <li>Azure-Sentinel <code>*_ccp</code> files: definition, polling config, DCR and table, selected together</li>
+    <li>A bare RestApiPoller connector JSON</li>
+  </ul>
+  <figure><img src="img/08-imported.png" /><figcaption>A pasted connector rebuilt as a workflow.</figcaption></figure>
+  <p>Each documented property becomes a node setting. <strong>Unknown properties are preserved</strong> on the node (shown in the inspector) and merged back on export, so nothing is silently lost. Other resources in the template are kept in a <code>preserved/</code> folder of the ZIP. Literal credentials found during import are removed and replaced by parameter names, with a warning.</p>
+</section>
+
+<!-- 10 SECURITY -->
+<section>
+  <div class="label eyebrow"><b>10</b> Secrets and security</div>
+  <h2>Credentials stay out<span class="dot">.</span></h2>
+  <table>
+    <tr><th style="width:30%">Where</th><th>What happens</th></tr>
+    <tr><td>Workflow nodes</td><td>Store parameter names only, never secret values.</td></tr>
+    <tr><td>Generated templates</td><td>Secrets are <code>securestring</code> parameters without defaults, referenced as <code>[parameters('x')]</code> (standalone) or <code>[[parameters('x')]</code> (inside Content Hub templates).</td></tr>
+    <tr><td>Parameters file</td><td>Key Vault reference placeholders, no values.</td></tr>
+    <tr><td>Browser storage</td><td>Autosave runs a scrubber before writing; secrets are never persisted.</td></tr>
+    <tr><td>Playground</td><td>Test credentials and the proxy token are held in memory for the tab only.</td></tr>
+    <tr><td>Validator</td><td>Flags JWTs, bearer/basic values, URL credentials, known key formats and high-entropy strings as errors.</td></tr>
+  </table>
+  <h3>The proxy</h3>
+  <ul>
+    <li>Off on the public site until the <code>CCF_PROXY_TOKEN</code> secret is set; every request must carry that token.</li>
+    <li>Accepts GET and POST over HTTP(S) only and refuses credentials embedded in the URL.</li>
+    <li>Blocks localhost, private, link-local, CGNAT and cloud metadata addresses.</li>
+    <li>Does not follow redirects, strips cookies, caps responses at 5 MB and times out after 30 seconds.</li>
+    <li>Never logs headers or bodies.</li>
+  </ul>
+  <div class="note warn"><p><strong>Treat the proxy token like a password.</strong> Anyone who has it can send requests through your site. Rotate it if it leaks (section 11).</p></div>
+</section>
+
+<!-- 11 HOSTING -->
+<section>
+  <div class="label eyebrow"><b>11</b> Hosting and operations</div>
+  <h2>Where it runs<span class="dot">.</span></h2>
+  <h3>Cloudflare (production)</h3>
+  <p>The site is a Cloudflare Worker with static assets, built by Workers Builds on every push to <code>main</code>. The Worker serves the built app and handles only <code>/api/health</code> and <code>/api/proxy</code>.</p>
+  <table>
+    <tr><th>Setting</th><th>Value</th></tr>
+    <tr><td>Build command</td><td><code>npm run build</code></td></tr>
+    <tr><td>Deploy command</td><td><code>npx wrangler deploy</code> (config in <code>wrangler.jsonc</code>)</td></tr>
+    <tr><td>Node version</td><td>22 (<code>.nvmrc</code>)</td></tr>
+    <tr><td>Proxy secret</td><td><code>CCF_PROXY_TOKEN</code> (Worker → Settings → Variables and Secrets)</td></tr>
+  </table>
+  <h3>Set or rotate the proxy token</h3>
+<pre>openssl rand -hex 32                      <span class="c"># generate a new value</span>
+npx wrangler secret put CCF_PROXY_TOKEN   <span class="c"># paste it when prompted</span></pre>
+  <p>Or edit the secret in the Cloudflare dashboard. The change applies within seconds; paste the new value in the playground. Deleting the secret turns the proxy off.</p>
+  <h3>Self-hosted (Linux server)</h3>
+<pre>npm ci
+npm run build
+./deploy/install-services.sh   <span class="c"># installs and starts two systemd services</span></pre>
+  <table>
+    <tr><th>Service</th><th>Listens on</th><th>Role</th></tr>
+    <tr><td>ccf-studio-web</td><td><code>0.0.0.0:4173</code></td><td>Serves the app; forwards <code>/api</code> to the proxy</td></tr>
+    <tr><td>ccf-studio-proxy</td><td><code>127.0.0.1:8787</code></td><td>Node proxy (optional <code>CCF_PROXY_TOKEN</code>)</td></tr>
+  </table>
+<pre>sudo systemctl restart ccf-studio-web     <span class="c"># after a new build</span></pre>
+  <h3>Development</h3>
+<pre>npm run dev       <span class="c"># Vite on 0.0.0.0:5173</span>
+npm run proxy     <span class="c"># proxy on 127.0.0.1:8787</span>
+npm test          <span class="c"># unit tests; CI runs these plus typecheck and build on every push</span></pre>
+</section>
+
+<!-- 12 TROUBLESHOOTING -->
+<section>
+  <div class="label eyebrow"><b>12</b> Troubleshooting</div>
+  <h2>Common messages<span class="dot">.</span></h2>
+  <table>
+    <tr><th style="width:38%">Message</th><th>Meaning and fix</th></tr>
+    <tr><td>Mock mode only simulates the demo APIs on *.contoso.example…</td><td>Mock mode never contacts real hosts. Switch to <strong>Direct</strong> or <strong>Proxy</strong>.</td></tr>
+    <tr><td>Failed to fetch. The browser blocked the request…</td><td>The API does not allow cross-origin calls from this site, often only when an auth header is sent. Use <strong>Proxy</strong> mode.</td></tr>
+    <tr><td>Invalid or missing proxy access token</td><td>Paste the current <code>CCF_PROXY_TOKEN</code> value in the token box. It is cleared when the tab closes.</td></tr>
+    <tr><td>Proxy is not enabled on this deployment</td><td>The <code>CCF_PROXY_TOKEN</code> secret is not set on the Worker. Set it (section 11).</td></tr>
+    <tr><td>Destination … is a private, loopback or link-local address</td><td>The proxy blocks internal addresses by design. Self-hosted only: set <code>CCF_PROXY_ALLOW_PRIVATE=1</code> on a trusted network.</td></tr>
+    <tr><td>Mock API expects an Authorization or X-Api-Key header</td><td>The demo API needs any value in the credentials box.</td></tr>
+    <tr><td>Events tab shows 0 events</td><td>The <code>eventsJsonPaths</code> value does not match the response. The Events tab lists detected arrays; pick one.</td></tr>
+    <tr><td>Validation: “No Authentication” is not supported</td><td>CCF has no anonymous auth type. Choose a supported auth node.</td></tr>
+    <tr><td>Validation: possible credential in …</td><td>A secret-looking value is in a header, query parameter or URL. Replace it with a parameter.</td></tr>
+  </table>
+  <h3>References</h3>
+  <ul>
+    <li><a href="https://learn.microsoft.com/azure/sentinel/data-connector-connection-rules-reference">RestApiPoller data connector reference</a> (Microsoft Learn)</li>
+    <li><a href="https://learn.microsoft.com/azure/sentinel/create-codeless-connector">Create a codeless connector</a> (Microsoft Learn)</li>
+    <li><a href="https://learn.microsoft.com/azure/sentinel/data-connector-ui-definitions-reference">Data connector definitions reference</a> (Microsoft Learn)</li>
+    <li><a href="https://github.com/Azure/Azure-Sentinel/tree/master/Solutions">Azure-Sentinel solutions</a> (GitHub)</li>
+  </ul>
+  <p style="margin-top:10mm; color: var(--faint); font-size: 8.5pt;">All examples, screenshots and data in this guide are synthetic and use contoso.example names. NoxCipher CCF Studio is released under the MIT license.</p>
+</section>
+</body>
+</html>
