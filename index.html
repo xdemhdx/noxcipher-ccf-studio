@@ -10,6 +10,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      /* Boot skeleton: shown until the app mounts (it replaces #root's content). */
+      html, body, #root { height: 100%; margin: 0; }
+      body { background: #08090a; }
+      .bs { display: flex; flex-direction: column; height: 100%; min-width: 1100px; }
+      .bs-bar { height: 50px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .bs-mark { width: 20px; height: 20px; color: #ededea; flex: none; }
+      .bs-main { flex: 1; display: flex; min-height: 0; }
+      .bs-side { flex: none; background: #0e1011; display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; }
+      .bs-l { width: 236px; border-right: 1px solid rgba(255,255,255,.08); }
+      .bs-r { width: 340px; border-left: 1px solid rgba(255,255,255,.08); }
+      .bs-center { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+      .bs-canvas { flex: 1; position: relative; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; }
+      .bs-node { position: absolute; width: 214px; height: 86px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: #0e1011; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; }
+      .bs-bottom { height: 220px; flex: none; border-top: 1px solid rgba(255,255,255,.08); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+      .sk { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.045) 0%, rgba(255,255,255,.09) 40%, rgba(255,255,255,.045) 80%); background-size: 300% 100%; animation: sk 1.4s ease-in-out infinite; }
+      @keyframes sk { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+      @media (prefers-reduced-motion: reduce) { .sk { animation: none; background: rgba(255,255,255,.06); } }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -25,7 +45,15 @@
         </symbol>
       </defs>
     </svg>
-    <div id="root"></div>
+    <div id="root"><div class="bs" aria-busy="true">
+      <span class="sr" role="status">Loading CCF Studio</span>
+      <div class="bs-bar"><svg class="bs-mark" aria-hidden="true"><use href="#nx-mark" /></svg><span class="sk" style="width:78px;height:11px"></span><span class="sk" style="width:150px;height:11px;margin-left:16px"></span><span class="sk" style="width:280px;height:26px;margin-left:auto;border-radius:8px"></span><span class="sk" style="width:120px;height:26px;margin-left:auto;border-radius:8px"></span><span class="sk" style="width:96px;height:26px;border-radius:8px"></span></div>
+      <div class="bs-main">
+        <div class="bs-side bs-l"><span class="sk" style="height:28px;border-radius:8px"></span><span class="sk" style="width:40%;height:9px"></span><span class="sk" style="width:82%;height:9px"></span><span class="sk" style="width:70%;height:9px"></span><span class="sk" style="width:76%;height:9px"></span><span class="sk" style="width:64%;height:9px"></span><span class="sk" style="width:88%;height:9px"></span><span style="height:6px"></span><span class="sk" style="width:46%;height:9px"></span><span class="sk" style="width:74%;height:9px"></span><span class="sk" style="width:80%;height:9px"></span><span class="sk" style="width:68%;height:9px"></span></div>
+        <div class="bs-center"><div class="bs-canvas"><div class="bs-node" style="left:40px;top:60px"><span class="sk" style="width:58%;height:11px"></span><span class="sk" style="width:80%;height:8px;opacity:.6"></span><span class="sk" style="width:62%;height:8px;opacity:.6"></span></div><div class="bs-node" style="left:300px;top:60px"><span class="sk" style="width:64%;height:11px"></span><span class="sk" style="width:72%;height:8px;opacity:.6"></span><span class="sk" style="width:54%;height:8px;opacity:.6"></span></div><div class="bs-node" style="left:560px;top:60px"><span class="sk" style="width:52%;height:11px"></span><span class="sk" style="width:84%;height:8px;opacity:.6"></span><span class="sk" style="width:66%;height:8px;opacity:.6"></span></div><div class="bs-node" style="left:300px;top:200px"><span class="sk" style="width:60%;height:11px"></span><span class="sk" style="width:76%;height:8px;opacity:.6"></span><span class="sk" style="width:58%;height:8px;opacity:.6"></span></div><div class="bs-node" style="left:560px;top:200px"><span class="sk" style="width:48%;height:11px"></span><span class="sk" style="width:70%;height:8px;opacity:.6"></span><span class="sk" style="width:52%;height:8px;opacity:.6"></span></div><div class="bs-node" style="left:820px;top:200px"><span class="sk" style="width:56%;height:11px"></span><span class="sk" style="width:78%;height:8px;opacity:.6"></span><span class="sk" style="width:60%;height:8px;opacity:.6"></span></div><div class="bs-node" style="left:820px;top:330px"><span class="sk" style="width:62%;height:11px"></span><span class="sk" style="width:74%;height:8px;opacity:.6"></span><span class="sk" style="width:56%;height:8px;opacity:.6"></span></div></div><div class="bs-bottom"><span class="sk" style="width:30%;height:14px"></span><span class="sk" style="width:86%;height:8px"></span><span class="sk" style="width:72%;height:8px"></span><span class="sk" style="width:90%;height:8px"></span><span class="sk" style="width:64%;height:8px"></span></div></div>
+        <div class="bs-side bs-r"><span class="sk" style="width:48%;height:12px"></span><span style="height:4px"></span><span class="sk" style="width:30%;height:8px"></span><span class="sk" style="height:30px;border-radius:8px"></span><span class="sk" style="width:34%;height:8px"></span><span class="sk" style="height:30px;border-radius:8px"></span><span class="sk" style="width:28%;height:8px"></span><span class="sk" style="height:72px;border-radius:8px"></span></div>
+      </div>
+    </div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

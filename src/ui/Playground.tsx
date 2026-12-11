@@ -9,6 +9,7 @@ import type { GraphNode, KV, UiParam } from '../model/types';
 import { useDerived } from '../store/derived';
 import { useStore } from '../store/project';
 import { CodeEditor } from './CodeEditor';
+import { CodeSkeleton, Skel } from './Skeleton';
 import { execute, isMockHost, type Mode, useProxyInfo } from './transport';
 
 interface Req { method: 'GET' | 'POST'; url: string; headers: KV[]; query: KV[]; body: string }
@@ -351,7 +352,9 @@ export function Playground() {
       {/* Response side */}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-3 border-b border-line px-3 py-2">
-          {res ? (
+          {busy ? (
+            <><Skel w={64} h={18} /><Skel w={110} h={9} /><Skel w={260} h={9} /></>
+          ) : res ? (
             <>
               <span className={`tag ${res.status < 300 ? 'on' : res.status < 400 ? 'info' : 'danger'}`}>{res.status} {res.statusText}</span>
               <span className="font-mono text-[11.5px] text-faint">{res.durationMs} ms · {(res.body.length / 1024).toFixed(1)} KB</span>
@@ -374,11 +377,12 @@ export function Playground() {
           <button className="btn btn-sm ml-auto" disabled={!events.length && !allEvents.length} onClick={generateSchema}><Table2 size={12} /> Generate table schema</button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
-          {tab === 'body' && (res ? <CodeEditor value={json !== undefined ? JSON.stringify(json, null, 2) : res.body} language={json !== undefined ? 'json' : 'plaintext'} readOnly /> : null)}
-          {tab === 'headers' && res && (
+          {busy && (tab === 'body' || tab === 'headers' || tab === 'events') && <CodeSkeleton label="Waiting for the response" />}
+          {!busy && tab === 'body' && (res ? <CodeEditor value={json !== undefined ? JSON.stringify(json, null, 2) : res.body} language={json !== undefined ? 'json' : 'plaintext'} readOnly /> : null)}
+          {!busy && tab === 'headers' && res && (
             <table className="w-full font-mono text-[12px]"><tbody>{Object.entries(res.headers).map(([k, v]) => <tr key={k} className="border-b border-line"><td className="w-[240px] px-3 py-1.5 text-muted">{k}</td><td className="break-all px-3 py-1.5">{v}</td></tr>)}</tbody></table>
           )}
-          {tab === 'events' && (
+          {!busy && tab === 'events' && (
             <div className="p-3">
               <div className="label mb-2">Event array candidates</div>
               {!candidates.length && <div className="text-faint">Send a request with a JSON response first.</div>}

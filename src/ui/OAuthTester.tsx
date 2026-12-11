@@ -7,6 +7,7 @@ import { kvs, str } from '../engine/resolve';
 import type { KV } from '../model/types';
 import { nodeDef } from '../registry/ccf';
 import { useStore } from '../store/project';
+import { ChecksSkeleton } from './Skeleton';
 import { execute, isMockHost, type Mode, useProxyInfo } from './transport';
 
 const CALLBACK_PATH = '/oauth/callback';
@@ -340,7 +341,9 @@ export function OAuthTester() {
           </div>
         )}
 
-        {!last ? (
+        {busy ? (
+          <ChecksSkeleton label="Requesting a token" />
+        ) : !last ? (
           <div className="m-auto max-w-[440px] p-8 text-center text-[13px] text-muted">
             <div className="mb-1 text-[15px] font-medium text-text">Test the login before building the connector</div>
             Fill in the provider details on the left and request a token. The result is checked against what Microsoft Sentinel's codeless connectors need, and a working setup can be saved to the workflow.

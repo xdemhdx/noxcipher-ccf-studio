@@ -1,5 +1,6 @@
 import Editor from '@monaco-editor/react';
 import './monaco';
+import { CodeSkeleton } from './Skeleton';
 
 export interface CodeEditorProps {
   value: string;
@@ -18,7 +19,7 @@ export default function CodeEditorImpl({ value, language, onChange, readOnly, he
       theme="nox"
       height={height}
       onChange={(v) => onChange?.(v ?? '')}
-      loading={<div className="p-3 text-faint font-mono text-xs">Loading editor…</div>}
+      loading={<CodeSkeleton label="Loading the code editor" />}
       options={{
         readOnly,
         minimap: { enabled: minimap },
